@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WS SEL — Platform Penjualan Nomor WhatsApp</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+          colors: {
+            navy: {
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              600: '#1D4ED8',
+              700: '#1E40AF',
+              800: '#1E3A8A',
+              900: '#172554'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @keyframes staggerReveal {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .reveal-item {
+      opacity: 0;
+      animation: staggerReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .delay-1 { animation-delay: 0.05s; }
+    .delay-2 { animation-delay: 0.12s; }
+    .delay-3 { animation-delay: 0.19s; }
+    .delay-4 { animation-delay: 0.26s; }
+    .delay-5 { animation-delay: 0.33s; }
+
+    @keyframes toastSlideUp {
+      from { opacity: 0; transform: translate(-50%, 20px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    @keyframes toastFadeOut {
+      from { opacity: 1; transform: translate(-50%, 0); }
+      to { opacity: 0; transform: translate(-50%, 14px); }
+    }
+    .live-toast-in { animation: toastSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .live-toast-out { animation: toastFadeOut 0.35s ease forwards; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-slate-50">
+
+  <!-- AUTH SCREEN (LOGIN & DAFTAR) -->
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-white">
+    <div class="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8 reveal-item delay-1">
+      <!-- Logo Khusus User WS SEL -->
+      <div class="flex flex-col items-center text-center mb-7">
+        <div class="w-14 h-14 rounded-2xl bg-navy-800 flex items-center justify-center shadow-md mb-3">
+          <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 9.5c.3 1.5 1.5 3.2 3.5 4l1.2-1.2c.3-.3.8-.3 1.1 0l1.2 1.2c.3.3.3.8 0 1.1l-.7.7c-.8.8-2.1 1-3.2.5-2.3-1-4.2-2.9-5.2-5.2-.5-1.1-.3-2.4.5-3.2l.7-.7c.3-.3.8-.3 1.1 0l1.2 1.2c.3.3.3.8 0 1.1L9.5 9.5z"/>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">WS <span class="text-navy-800">SEL</span></h1>
+        <p class="text-xs font-medium text-slate-500 mt-1">Platform Penjualan Nomor WhatsApp Terpercaya</p>
+      </div>
+
+      <!-- Tab Switcher Login / Daftar -->
+      <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl mb-6">
+        <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2 text-sm font-semibold rounded-lg bg-white text-navy-800 shadow-sm transition">Masuk</button>
+        <button id="tabRegisterBtn" onclick="switchAuthTab('register')" class="py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">Daftar Akun</button>
+      </div>
+
+      <div id="authAlert" class="hidden mb-4 p-3 rounded-xl text-xs font-medium bg-red-50 text-red-700 border border-red-200"></div>
+
+      <!-- Form Login -->
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Username</label>
+          <input type="text" id="loginUsername" required placeholder="Masukkan username Anda"
+            class="w-full px-4 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800 focus:ring-2 focus:ring-navy-800/10" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+          <input type="password" id="loginPassword" required placeholder="Masukkan password"
+            class="w-full px-4 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800 focus:ring-2 focus:ring-navy-800/10" />
+        </div>
+        <button type="submit" id="loginSubmitBtn"
+          class="w-full py-3 bg-navy-800 hover:bg-navy-900 text-white font-semibold text-sm rounded-xl transition shadow-sm">
+          Masuk ke Dashboard
+        </button>
+      </form>
+
+      <!-- Form Daftar (Nama, Ponsel, Password) -->
+      <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama / Username</label>
+          <input type="text" id="regName" required placeholder="Contoh: rizky_store"
+            class="w-full px-4 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800 focus:ring-2 focus:ring-navy-800/10" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor Ponsel</label>
+          <input type="tel" id="regPhone" required placeholder="Contoh: 081234567890"
+            class="w-full px-4 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800 focus:ring-2 focus:ring-navy-800/10" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+          <input type="password" id="regPassword" required minlength="4" placeholder="Minimal 4 karakter"
+            class="w-full px-4 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800 focus:ring-2 focus:ring-navy-800/10" />
+        </div>
+        <button type="submit" id="regSubmitBtn"
+          class="w-full py-3 bg-navy-800 hover:bg-navy-900 text-white font-semibold text-sm rounded-xl transition shadow-sm">
+          Daftar Sekarang
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN USER APP -->
+  <div id="appScreen" class="hidden flex-1 flex flex-col max-w-lg w-full mx-auto bg-white min-h-screen border-x border-slate-200/80 shadow-sm pb-24">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-navy-800 flex items-center justify-center text-white shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-base tracking-tight text-slate-900">WS <span class="text-navy-800">SEL</span></span>
+            <span id="storeBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> TOKO BUKA
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500">Penjualan Nomor Resmi</p>
+        </div>
+      </div>
+
+      <button onclick="handleLogout()" class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-red-600 bg-slate-100 hover:bg-red-50 rounded-lg transition">
+        Keluar
+      </button>
+    </header>
+
+    <!-- CONTENT AREA -->
+    <main class="flex-1 p-4 space-y-4">
+
+      <!-- SECTION 1: DASHBOARD -->
+      <section id="sec-dashboard" class="space-y-4">
+        <!-- Profil & Saldo Card -->
+        <div class="reveal-item delay-1 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-3">
+              <div id="userAvatar" class="w-11 h-11 rounded-full bg-navy-50 border border-navy-100 text-navy-800 font-bold text-base flex items-center justify-center uppercase">
+                U
+              </div>
+              <div>
+                <h2 id="dashUserName" class="font-bold text-slate-900 text-base leading-tight">-</h2>
+                <p id="dashUserPhone" class="text-xs text-slate-500 mt-0.5">-</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold">Member Aktif</span>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4">
+            <p class="text-xs font-medium text-slate-500">Saldo Tersedia</p>
+            <div class="flex items-baseline justify-between mt-1">
+              <h3 id="dashBalance" class="text-2xl font-extrabold text-navy-800 tracking-tight">Rp 0</h3>
+              <button onclick="navigateTo('withdraw')" class="px-3 py-1.5 bg-navy-800 hover:bg-navy-900 text-white text-xs font-semibold rounded-lg transition">
+                Tarik Dana
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Statistik Penjualan -->
+        <div class="reveal-item delay-2 grid grid-cols-2 gap-3">
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-medium text-slate-500">Total Terjual</span>
+              <span class="w-7 h-7 rounded-lg bg-navy-50 text-navy-800 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </span>
+            </div>
+            <p id="dashTotalSold" class="text-xl font-extrabold text-slate-900">0 <span class="text-xs font-normal text-slate-500">Nomor</span></p>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-medium text-slate-500">Total Pendapatan</span>
+              <span class="w-7 h-7 rounded-lg bg-navy-50 text-navy-800 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </span>
+            </div>
+            <p id="dashTotalEarned" class="text-xl font-extrabold text-slate-900">Rp 0</p>
+          </div>
+        </div>
+
+        <!-- Aksi Cepat -->
+        <div class="reveal-item delay-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
+          <div>
+            <h4 class="font-bold text-sm text-slate-900">Mulai Jual Nomor WhatsApp</h4>
+            <p class="text-xs text-slate-500 mt-0.5">Proses verifikasi OTP cepat & langsung cair ke saldo.</p>
+          </div>
+          <button onclick="navigateTo('sell')" class="shrink-0 px-4 py-2.5 bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold rounded-xl transition shadow-sm">
+            Jual Sekarang
+          </button>
+        </div>
+
+        <!-- Daftar Harga Negara dari Admin -->
+        <div class="reveal-item delay-4 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-sm text-slate-900">Daftar Harga Beli Nomor</h3>
+            <span class="text-[11px] font-medium text-navy-800 bg-navy-50 px-2 py-0.5 rounded-md">Update Real-time</span>
+          </div>
+          <div id="countryRateList" class="divide-y divide-slate-100 text-sm">
+            <p class="text-xs text-slate-400 py-3 text-center">Memuat tarif negara...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: SELL NOMOR -->
+      <section id="sec-sell" class="hidden space-y-4">
+        <div class="reveal-item delay-1 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <h2 class="font-bold text-base text-slate-900">Jual Nomor WhatsApp</h2>
+          <p class="text-xs text-slate-500 mt-1">Pilih negara tujuan, masukkan nomor WhatsApp aktif, dan tunggu permintaan OTP dari sistem.</p>
+
+          <!-- Banner Toko Tutup -->
+          <div id="storeClosedWarning" class="hidden mt-4 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+            <p class="text-xs font-bold">Toko Sedang Tutup Sementara</p>
+            <p class="text-xs mt-1 text-amber-800">Admin sedang menutup penerimaan setoran nomor baru. Silakan cek kembali beberapa saat lagi atau hubungi Live Chat.</p>
+          </div>
+
+          <!-- Form Pengajuan Nomor (Tampil jika tidak ada transaksi aktif) -->
+          <form id="sellForm" onsubmit="submitNumberOrder(event)" class="mt-4 space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Negara</label>
+              <select id="sellCountrySelect" onchange="updateSelectedRateInfo()" required
+                class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800">
+                <option value="">Memuat negara...</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor WhatsApp</label>
+              <div class="flex items-center border border-slate-300 rounded-xl overflow-hidden focus-within:border-navy-800 focus-within:ring-2 focus-within:ring-navy-800/10">
+                <span id="sellDialPrefix" class="px-3.5 py-2.5 bg-slate-100 text-slate-700 font-bold text-sm border-r border-slate-300">+62</span>
+                <input type="tel" id="sellPhoneInput" required placeholder="81234567890"
+                  class="w-full px-3.5 py-2.5 text-sm bg-white focus:outline-none" />
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">Masukkan nomor tanpa mengulang kode negara di depan.</p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-600">Estimasi Pembayaran Diterima</span>
+              <span id="sellEstimatedPrice" class="text-sm font-extrabold text-navy-800">Rp 0</span>
+            </div>
+
+            <button type="submit" id="sellSubmitBtn"
+              class="w-full py-3 bg-navy-800 hover:bg-navy-900 text-white font-bold text-sm rounded-xl transition shadow-sm">
+              Jual WhatsApp Sekarang
+            </button>
+          </form>
+
+          <!-- ACTIVE ORDER LOCKED CARD (Proses Berputar / Input OTP) -->
+          <div id="activeOrderBox" class="hidden mt-4 border border-slate-200 rounded-2xl p-5 bg-slate-50/70">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+              <div>
+                <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Transaksi Aktif</span>
+                <h3 id="activeOrderPhone" class="text-base font-extrabold text-slate-900 mt-0.5">+62 812xxxx</h3>
+              </div>
+              <span id="activeOrderPrice" class="px-2.5 py-1 rounded-lg bg-navy-50 text-navy-800 font-bold text-xs">Rp 0</span>
+            </div>
+
+            <!-- State A: Menunggu Admin Klik Get OTP (Spinner Memutar) -->
+            <div id="stateWaitingAdmin" class="py-6 text-center space-y-3">
+              <div class="w-12 h-12 mx-auto rounded-full border-4 border-slate-200 border-t-navy-800 animate-spin"></div>
+              <div>
+                <h4 class="font-bold text-sm text-slate-900">Sedang Memproses Nomor...</h4>
+                <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto">Mohon tunggu, sistem sedang menyiapkan permintaan kode OTP WhatsApp untuk nomor Anda.</p>
+              </div>
+            </div>
+
+            <!-- State B: Admin Sudah Klik Get OTP -> User Input OTP -->
+            <div id="stateInputOtp" class="hidden py-4 space-y-3">
+              <div class="p-3 rounded-xl bg-navy-50 border border-navy-100 text-navy-900 text-xs">
+                <span class="font-bold">Kode OTP Diminta!</span> Silakan periksa SMS/WhatsApp pada nomor di atas dan masukkan 6 digit kode OTP di bawah ini.
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Masukkan Kode OTP</label>
+                <input type="text" id="userOtpInput" maxlength="8" placeholder="Contoh: 482910"
+                  class="w-full px-4 py-3 text-center tracking-widest font-extrabold text-lg bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800" />
+              </div>
+              <button onclick="submitUserOtp()" id="submitOtpBtn"
+                class="w-full py-3 bg-navy-800 hover:bg-navy-900 text-white font-bold text-sm rounded-xl transition">
+                Kirim Kode OTP
+              </button>
+            </div>
+
+            <!-- State C: OTP Terkirim, Menunggu Validasi ACC/Reject Admin -->
+            <div id="stateVerifyingOtp" class="hidden py-6 text-center space-y-3">
+              <div class="w-12 h-12 mx-auto rounded-full border-4 border-slate-200 border-t-navy-800 animate-spin"></div>
+              <div>
+                <h4 class="font-bold text-sm text-slate-900">Memverifikasi Kode OTP (<span id="submittedOtpDisplay">-</span>)</h4>
+                <p class="text-xs text-slate-500 mt-1">Admin sedang mengecek kode OTP Anda. Saldo akan masuk otomatis setelah disetujui.</p>
+              </div>
+            </div>
+
+            <!-- Tombol Batalkan Transaksi -->
+            <div class="pt-3 border-t border-slate-200 mt-2 flex items-center justify-between">
+              <span class="text-[11px] text-slate-500">Tidak bisa jual nomor lain selama proses aktif.</span>
+              <button onclick="cancelActiveOrder()" class="px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-lg border border-red-200 transition">
+                Batalkan
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: RIWAYAT -->
+      <section id="sec-history" class="hidden space-y-4">
+        <div class="reveal-item delay-1 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-bold text-base text-slate-900">Riwayat Transaksi</h2>
+            <div class="flex gap-1 bg-slate-100 p-1 rounded-lg">
+              <button id="histTabSell" onclick="switchHistoryTab('sell')" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-navy-800 shadow-sm">Penjualan</button>
+              <button id="histTabWd" onclick="switchHistoryTab('wd')" class="px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600">Withdraw</button>
+            </div>
+          </div>
+
+          <div id="historySellList" class="space-y-2.5">
+            <p class="text-xs text-slate-400 text-center py-6">Belum ada riwayat penjualan nomor.</p>
+          </div>
+
+          <div id="historyWdList" class="hidden space-y-2.5">
+            <p class="text-xs text-slate-400 text-center py-6">Belum ada riwayat penarikan saldo.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: WITHDRAW -->
+      <section id="sec-withdraw" class="hidden space-y-4">
+        <div class="reveal-item delay-1 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+            <div>
+              <h2 class="font-bold text-base text-slate-900">Tarik Saldo (Withdraw)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Minimal penarikan Rp 10.000 • Biaya admin Rp 1.000</p>
+            </div>
+            <div class="text-right">
+              <span class="text-[11px] text-slate-500 block">Saldo Anda</span>
+              <span id="wdCurrentBalance" class="font-extrabold text-sm text-navy-800">Rp 0</span>
+            </div>
+          </div>
+
+          <form onsubmit="submitWithdraw(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Metode Pencairan</label>
+              <select id="wdMethod" required class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800">
+                <option value="DANA">DANA</option>
+                <option value="GOPAY">GOPAY</option>
+                <option value="SHOPEEPAY">SHOPEEPAY</option>
+                <option value="BCA">Bank BCA</option>
+                <option value="MANDIRI">Bank MANDIRI</option>
+                <option value="SEABANK">SEABANK</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor Rekening / E-Wallet</label>
+              <input type="text" id="wdAccountNumber" required placeholder="Masukkan nomor tujuan transfer"
+                class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Pemilik Akun / Rekening</label>
+              <input type="text" id="wdAccountName" required placeholder="Nama sesuai akun penerima"
+                class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nominal Penarikan (Min. Rp 10.000)</label>
+              <input type="number" id="wdAmount" min="10000" step="500" oninput="calculateWithdrawNet()" required placeholder="10000"
+                class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800" />
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
+              <div class="flex justify-between text-slate-600">
+                <span>Nominal Penarikan</span>
+                <span id="wdSummaryGross">Rp 0</span>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span>Biaya Admin</span>
+                <span class="text-red-600 font-medium">- Rp 1.000</span>
+              </div>
+              <div class="flex justify-between font-extrabold text-slate-900 pt-1.5 border-t border-slate-200 text-sm">
+                <span>Dana Bersih Diterima</span>
+                <span id="wdSummaryNet" class="text-navy-800">Rp 0</span>
+              </div>
+            </div>
+
+            <button type="submit" id="wdSubmitBtn"
+              class="w-full py-3 bg-navy-800 hover:bg-navy-900 text-white font-bold text-sm rounded-xl transition shadow-sm">
+              Ajukan Penarikan Dana
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- SECTION 5: LIVE CHAT ADMIN -->
+      <section id="sec-chat" class="hidden">
+        <div class="reveal-item delay-1 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col h-[68vh]">
+          <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-full bg-navy-800 text-white flex items-center justify-center font-bold text-xs">CS</div>
+              <div>
+                <h3 class="font-bold text-sm text-slate-900">Live Chat Admin WS SEL</h3>
+                <p class="text-[11px] text-emerald-600 font-medium">Terhubung langsung ke dukungan admin</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="userChatMessages" class="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50/60">
+            <p class="text-xs text-slate-400 text-center py-8">Belum ada pesan. Kirim pesan jika membutuhkan bantuan.</p>
+          </div>
+
+          <form onsubmit="sendUserChat(event)" class="p-3 border-t border-slate-200 bg-white flex gap-2 rounded-b-2xl">
+            <input type="text" id="userChatInput" required placeholder="Tulis pesan untuk admin..."
+              class="flex-1 px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800" />
+            <button type="submit" class="px-4 py-2 bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold rounded-xl transition">
+              Kirim
+            </button>
+          </form>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- BOTTOM NAVIGATION BAR -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg bg-white border-t border-slate-200 px-2 py-2 z-30">
+      <div class="grid grid-cols-5 gap-1">
+        <button onclick="navigateTo('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-navy-800 bg-navy-50 font-bold">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span class="text-[10px]">Home</span>
+        </button>
+
+        <button onclick="navigateTo('sell')" id="nav-sell" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-navy-800 font-medium">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span class="text-[10px]">Sell Nomor</span>
+        </button>
+
+        <button onclick="navigateTo('history')" id="nav-history" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-navy-800 font-medium">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span class="text-[10px]">Riwayat</span>
+        </button>
+
+        <button onclick="navigateTo('withdraw')" id="nav-withdraw" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-navy-800 font-medium">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          <span class="text-[10px]">Withdraw</span>
+        </button>
+
+        <button onclick="navigateTo('chat')" id="nav-chat" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-navy-800 font-medium">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+          <span class="text-[10px]">Live Chat</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- LIVE POPUP NOTIFICATION (Setiap 10 Detik, Durasi 3 Detik) -->
+  <div id="liveTickerPopup" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-sm bg-white border border-slate-200 shadow-lg rounded-2xl px-4 py-3 flex items-center gap-3">
+    <div id="liveTickerIcon" class="w-8 h-8 rounded-full bg-navy-800 text-white flex items-center justify-center shrink-0 text-xs font-bold">
+      WS
+    </div>
+    <div class="min-w-0 flex-1">
+      <p id="liveTickerTitle" class="text-xs font-bold text-slate-900 truncate">Penjualan Nomor Berhasil</p>
+      <p id="liveTickerDesc" class="text-[11px] text-slate-600 truncate">riz*** menjual nomor Indonesia (+62)</p>
+    </div>
+    <span class="text-[10px] font-semibold text-navy-800 bg-navy-50 px-2 py-0.5 rounded-full shrink-0">Baru saja</span>
+  </div>
+
+  <!-- FIREBASE REALTIME DATABASE MODULE -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getDatabase, ref, set, get, push, update, remove, onValue
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAPDHQaKg9zGmNHJc44QyDeIGzanO4qVI8",
+      authDomain: "wssell-c358c.firebaseapp.com",
+      databaseURL: "https://wssell-c358c-default-rtdb.firebaseio.com",
+      projectId: "wssell-c358c",
+      storageBucket: "wssell-c358c.firebasestorage.app",
+      messagingSenderId: "539930880769",
+      appId: "1:539930880769:web:d8b1fe173e4e8c51494900",
+      measurementId: "G-J488QN4MJZ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let currentUser = null;
+    let countriesMap = {};
+    let storeIsOpen = true;
+    let activeOrderId = null;
+
+    const formatRupiah = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
+
+    // Inisialisasi default negara Indonesia jika database negara masih kosong
+    async function ensureDefaultCountries() {
+      const snap = await get(ref(db, "countries"));
+      if (!snap.exists()) {
+        await set(ref(db, "countries/ID"), {
+          name: "Indonesia",
+          dial: "+62",
+          price: 4500,
+          active: true
+        });
+      }
+    }
+
+    // AUTH TAB SWITCHER
+    window.switchAuthTab = (tab) => {
+      const loginForm = document.getElementById("loginForm");
+      const registerForm = document.getElementById("registerForm");
+      const tabLoginBtn = document.getElementById("tabLoginBtn");
+      const tabRegisterBtn = document.getElementById("tabRegisterBtn");
+      document.getElementById("authAlert").classList.add("hidden");
+
+      if (tab === "login") {
+        loginForm.classList.remove("hidden");
+        registerForm.classList.add("hidden");
+        tabLoginBtn.className = "py-2 text-sm font-semibold rounded-lg bg-white text-navy-800 shadow-sm transition";
+        tabRegisterBtn.className = "py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition";
+      } else {
+        loginForm.classList.add("hidden");
+        registerForm.classList.remove("hidden");
+        tabRegisterBtn.className = "py-2 text-sm font-semibold rounded-lg bg-white text-navy-800 shadow-sm transition";
+        tabLoginBtn.className = "py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition";
+      }
+    };
+
+    function showAuthAlert(msg, isSuccess = false) {
+      const el = document.getElementById("authAlert");
+      el.textContent = msg;
+      el.className = isSuccess
+        ? "mb-4 p-3 rounded-xl text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200"
+        : "mb-4 p-3 rounded-xl text-xs font-medium bg-red-50 text-red-700 border border-red-200";
+      el.classList.remove("hidden");
+    }
+
+    // DAFTAR AKUN
+    window.handleRegister = async (e) => {
+      e.preventDefault();
+      const rawName = document.getElementById("regName").value.trim();
+      const username = rawName.toLowerCase().replace(/[^a-z0-9_]/g, "");
+      const phone = document.getElementById("regPhone").value.trim();
+      const password = document.getElementById("regPassword").value;
+
+      if (!username || username.length < 3) {
+        return showAuthAlert("Nama/username minimal 3 huruf atau angka.");
+      }
+
+      const btn = document.getElementById("regSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Mendaftarkan...";
+
+      try {
+        const userRef = ref(db, `users/${username}`);
+        const snap = await get(userRef);
+        if (snap.exists()) {
+          showAuthAlert("Username sudah digunakan. Silakan gunakan nama lain.");
+        } else {
+          await set(userRef, {
+            username,
+            displayName: rawName,
+            phone,
+            password,
+            balance: 0,
+            totalSold: 0,
+            totalEarned: 0,
+            blocked: false,
+            createdAt: Date.now()
+          });
+          showAuthAlert("Pendaftaran berhasil! Silakan masuk menggunakan username dan password.", true);
+          document.getElementById("loginUsername").value = username;
+          setTimeout(() => switchAuthTab("login"), 900);
+        }
+      } catch (err) {
+        showAuthAlert("Gagal terhubung ke database: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Daftar Sekarang";
+      }
+    };
+
+    // LOGIN USER
+    window.handleLogin = async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("loginUsername").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value;
+
+      const btn = document.getElementById("loginSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Memeriksa...";
+
+      try {
+        const snap = await get(ref(db, `users/${username}`));
+        if (!snap.exists()) {
+          showAuthAlert("Username tidak ditemukan. Silakan daftar terlebih dahulu.");
+        } else {
+          const data = snap.val();
+          if (data.password !== password) {
+            showAuthAlert("Password salah.");
+          } else if (data.blocked) {
+            showAuthAlert("Akun Anda sedang dibatasi oleh Admin.");
+          } else {
+            localStorage.setItem("wssel_user", username);
+            initUserSession(username);
+          }
+        }
+      } catch (err) {
+        showAuthAlert("Terjadi kesalahan koneksi: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Masuk ke Dashboard";
+      }
+    };
+
+    window.handleLogout = () => {
+      localStorage.removeItem("wssel_user");
+      location.reload();
+    };
+
+    // NAVIGASI MENU BAWAH
+    window.navigateTo = (section) => {
+      const sections = ["dashboard", "sell", "history", "withdraw", "chat"];
+      sections.forEach((sec) => {
+        const el = document.getElementById(`sec-${sec}`);
+        const nav = document.getElementById(`nav-${sec}`);
+        if (sec === section) {
+          el.classList.remove("hidden");
+          // Re-trigger staggered animation
+          el.querySelectorAll(".reveal-item").forEach((item) => {
+            item.style.animation = "none";
+            item.offsetHeight;
+            item.style.animation = "";
+          });
+          nav.className = "nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-navy-800 bg-navy-50 font-bold";
+        } else {
+          el.classList.add("hidden");
+          nav.className = "nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-navy-800 font-medium";
+        }
+      });
+    };
+
+    window.switchHistoryTab = (tab) => {
+      const sellList = document.getElementById("historySellList");
+      const wdList = document.getElementById("historyWdList");
+      const btnSell = document.getElementById("histTabSell");
+      const btnWd = document.getElementById("histTabWd");
+      if (tab === "sell") {
+        sellList.classList.remove("hidden");
+        wdList.classList.add("hidden");
+        btnSell.className = "px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-navy-800 shadow-sm";
+        btnWd.className = "px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600";
+      } else {
+        sellList.classList.add("hidden");
+        wdList.classList.remove("hidden");
+        btnWd.className = "px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-navy-800 shadow-sm";
+        btnSell.className = "px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600";
+      }
+    };
+
+    // INIT SESSION & REAL-TIME LISTENERS
+    async function initUserSession(username) {
+      await ensureDefaultCountries();
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+
+      // 1. Listen Profil & Saldo User
+      onValue(ref(db, `users/${username}`), (snap) => {
+        if (!snap.exists()) return handleLogout();
+        currentUser = snap.val();
+        if (currentUser.blocked) {
+          alert("Akun Anda dinonaktifkan oleh Admin.");
+          return handleLogout();
+        }
+        document.getElementById("userAvatar").textContent = (currentUser.displayName || username).charAt(0);
+        document.getElementById("dashUserName").textContent = currentUser.displayName || username;
+        document.getElementById("dashUserPhone").textContent = `${currentUser.phone} • @${username}`;
+        document.getElementById("dashBalance").textContent = formatRupiah(currentUser.balance);
+        document.getElementById("wdCurrentBalance").textContent = formatRupiah(currentUser.balance);
+        document.getElementById("dashTotalSold").innerHTML = `${currentUser.totalSold || 0} <span class="text-xs font-normal text-slate-500">Nomor</span>`;
+        document.getElementById("dashTotalEarned").textContent = formatRupiah(currentUser.totalEarned);
+      });
+
+      // 2. Listen Status Buka / Tutup Toko
+      onValue(ref(db, "settings/storeOpen"), (snap) => {
+        storeIsOpen = snap.exists() ? snap.val() : true;
+        const badge = document.getElementById("storeBadge");
+        const warn = document.getElementById("storeClosedWarning");
+        const sellForm = document.getElementById("sellForm");
+
+        if (storeIsOpen) {
+          badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> TOKO BUKA`;
+          warn.classList.add("hidden");
+          if (!activeOrderId) sellForm.classList.remove("hidden");
+        } else {
+          badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700 border border-red-200";
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> TOKO TUTUP`;
+          warn.classList.remove("hidden");
+          if (!activeOrderId) sellForm.classList.add("hidden");
+        }
+      });
+
+      // 3. Listen Daftar Negara & Harga dari Admin
+      onValue(ref(db, "countries"), (snap) => {
+        countriesMap = snap.val() || {};
+        const rateList = document.getElementById("countryRateList");
+        const selectEl = document.getElementById("sellCountrySelect");
+        const activeEntries = Object.entries(countriesMap).filter(([_, c]) => c.active !== false);
+
+        if (activeEntries.length === 0) {
+          rateList.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">Belum ada negara aktif.</p>`;
+          selectEl.innerHTML = `<option value="">Tidak ada negara tersedia</option>`;
+          return;
+        }
+
+        rateList.innerHTML = activeEntries.map(([id, c]) => `
+          <div class="py-2.5 flex items-center justify-between">
+            <div>
+              <span class="font-semibold text-slate-800 text-xs">${c.name}</span>
+              <span class="ml-1.5 text-[11px] text-slate-500 font-medium">(${c.dial})</span>
+            </div>
+            <span class="font-bold text-navy-800 text-xs">${formatRupiah(c.price)}</span>
+          </div>
+        `).join("");
+
+        const prevSelected = selectEl.value;
+        selectEl.innerHTML = activeEntries.map(([id, c]) =>
+          `<option value="${id}">${c.name} (${c.dial}) — ${formatRupiah(c.price)}</option>`
+        ).join("");
+        if (prevSelected && countriesMap[prevSelected]) selectEl.value = prevSelected;
+        updateSelectedRateInfo();
+      });
+
+      // 4. Listen Order / Setoran Nomor User (Lock jika ada yang sedang diproses)
+      onValue(ref(db, "orders"), (snap) => {
+        const allOrders = snap.val() || {};
+        const myOrders = Object.entries(allOrders)
+          .map(([id, val]) => ({ id, ...val }))
+          .filter((o) => o.username === username)
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        // Cek apakah ada order yang masih berjalan
+        const ongoing = myOrders.find((o) =>
+          ["waiting_admin", "waiting_otp", "otp_submitted"].includes(o.status)
+        );
+
+        const sellForm = document.getElementById("sellForm");
+        const activeBox = document.getElementById("activeOrderBox");
+        const stWaitAdmin = document.getElementById("stateWaitingAdmin");
+        const stInputOtp = document.getElementById("stateInputOtp");
+        const stVerifyOtp = document.getElementById("stateVerifyingOtp");
+
+        if (ongoing) {
+          activeOrderId = ongoing.id;
+          sellForm.classList.add("hidden");
+          activeBox.classList.remove("hidden");
+
+          document.getElementById("activeOrderPhone").textContent = `${ongoing.dial} ${ongoing.phone}`;
+          document.getElementById("activeOrderPrice").textContent = formatRupiah(ongoing.price);
+
+          stWaitAdmin.classList.add("hidden");
+          stInputOtp.classList.add("hidden");
+          stVerifyOtp.classList.add("hidden");
+
+          if (ongoing.status === "waiting_admin") {
+            stWaitAdmin.classList.remove("hidden");
+          } else if (ongoing.status === "waiting_otp") {
+            stInputOtp.classList.remove("hidden");
+          } else if (ongoing.status === "otp_submitted") {
+            stVerifyOtp.classList.remove("hidden");
+            document.getElementById("submittedOtpDisplay").textContent = ongoing.otp || "-";
+          }
+        } else {
+          activeOrderId = null;
+          activeBox.classList.add("hidden");
+          if (storeIsOpen) sellForm.classList.remove("hidden");
+        }
+
+        // Render Riwayat Penjualan
+        const histEl = document.getElementById("historySellList");
+        if (myOrders.length === 0) {
+          histEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Belum ada riwayat penjualan nomor.</p>`;
+        } else {
+          histEl.innerHTML = myOrders.map((o) => {
+            let statusBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Proses</span>`;
+            if (o.status === "approved") statusBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">ACC • Cair</span>`;
+            if (o.status === "rejected") statusBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700 border border-red-200">Ditolak</span>`;
+            if (o.status === "cancelled") statusBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Dibatalkan</span>`;
+
+            return `
+              <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between">
+                <div>
+                  <p class="font-bold text-xs text-slate-900">${o.dial} ${o.phone}</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">${o.countryName} • ${new Date(o.createdAt).toLocaleString("id-ID")}</p>
+                </div>
+                <div class="text-right">
+                  <p class="font-extrabold text-xs text-navy-800 mb-1">${formatRupiah(o.price)}</p>
+                  ${statusBadge}
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      });
+
+      // 5. Listen Riwayat Withdraw User
+      onValue(ref(db, "withdrawals"), (snap) => {
+        const allWd = snap.val() || {};
+        const myWd = Object.entries(allWd)
+          .map(([id, val]) => ({ id, ...val }))
+          .filter((w) => w.username === username)
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        const wdEl = document.getElementById("historyWdList");
+        if (myWd.length === 0) {
+          wdEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Belum ada riwayat penarikan saldo.</p>`;
+        } else {
+          wdEl.innerHTML = myWd.map((w) => {
+            let badge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Pending</span>`;
+            if (w.status === "approved") badge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Berhasil</span>`;
+            if (w.status === "rejected") badge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700 border border-red-200">Ditolak</span>`;
+
+            return `
+              <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between">
+                <div>
+                  <p class="font-bold text-xs text-slate-900">${w.method} — ${w.accountNumber}</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Terima Bersih: ${formatRupiah(w.netAmount)}</p>
+                </div>
+                <div class="text-right">
+                  <p class="font-extrabold text-xs text-slate-900 mb-1">${formatRupiah(w.amount)}</p>
+                  ${badge}
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      });
+
+      // 6. Listen Live Chat User
+      onValue(ref(db, `chats/${username}`), (snap) => {
+        const chatData = snap.val();
+        const box = document.getElementById("userChatMessages");
+        if (!chatData) {
+          box.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">Belum ada pesan. Kirim pesan jika membutuhkan bantuan.</p>`;
+          return;
+        }
+        const msgs = Object.values(chatData).sort((a, b) => a.timestamp - b.timestamp);
+        box.innerHTML = msgs.map((m) => {
+          const isUser = m.sender === "user";
+          return `
+            <div class="flex ${isUser ? "justify-end" : "justify-start"}">
+              <div class="max-w-[78%] px-3.5 py-2.5 rounded-2xl text-xs ${
+                isUser
+                  ? "bg-navy-800 text-white rounded-br-sm"
+                  : "bg-white border border-slate-200 text-slate-800 rounded-bl-sm shadow-sm"
+              }">
+                <p class="leading-relaxed">${escapeHtml(m.text)}</p>
+                <span class="block text-[9px] mt-1 ${isUser ? "text-navy-100 text-right" : "text-slate-400"}">
+                  ${isUser ? "Anda" : "Admin WS SEL"} • ${new Date(m.timestamp).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}
+                </span>
+              </div>
+            </div>
+          `;
+        }).join("");
+        box.scrollTop = box.scrollHeight;
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    window.updateSelectedRateInfo = () => {
+      const id = document.getElementById("sellCountrySelect").value;
+      const c = countriesMap[id];
+      if (c) {
+        document.getElementById("sellDialPrefix").textContent = c.dial;
+        document.getElementById("sellEstimatedPrice").textContent = formatRupiah(c.price);
+      }
+    };
+
+    // KIRIM PENGAJUAN JUAL NOMOR
+    window.submitNumberOrder = async (e) => {
+      e.preventDefault();
+      if (!storeIsOpen) return alert("Maaf, toko sedang tutup sementara.");
+      if (activeOrderId) return alert("Selesaikan atau batalkan proses nomor yang sedang berjalan terlebih dahulu.");
+
+      const countryId = document.getElementById("sellCountrySelect").value;
+      const country = countriesMap[countryId];
+      const phone = document.getElementById("sellPhoneInput").value.trim().replace(/^0+/, "");
+
+      if (!country || !phone || phone.length < 7) {
+        return alert("Silakan pilih negara dan masukkan nomor WhatsApp dengan benar.");
+      }
+
+      const newOrderRef = push(ref(db, "orders"));
+      await set(newOrderRef, {
+        username: currentUser.username,
+        displayName: currentUser.displayName || currentUser.username,
+        countryId,
+        countryName: country.name,
+        dial: country.dial,
+        phone,
+        price: Number(country.price),
+        status: "waiting_admin",
+        otp: "",
+        createdAt: Date.now()
+      });
+
+      document.getElementById("sellPhoneInput").value = "";
+    };
+
+    // USER SUBMIT KODE OTP KE ADMIN
+    window.submitUserOtp = async () => {
+      if (!activeOrderId) return;
+      const otpVal = document.getElementById("userOtpInput").value.trim();
+      if (!otpVal || otpVal.length < 4) {
+        return alert("Masukkan kode OTP yang valid.");
+      }
+      await update(ref(db, `orders/${activeOrderId}`), {
+        otp: otpVal,
+        status: "otp_submitted"
+      });
+      document.getElementById("userOtpInput").value = "";
+    };
+
+    // USER BATALKAN ORDER AKTIF
+    window.cancelActiveOrder = async () => {
+      if (!activeOrderId) return;
+      if (!confirm("Batalkan proses penjualan nomor ini?")) return;
+      await update(ref(db, `orders/${activeOrderId}`), {
+        status: "cancelled"
+      });
+    };
+
+    // KALKULASI WITHDRAW
+    window.calculateWithdrawNet = () => {
+      const amount = Number(document.getElementById("wdAmount").value || 0);
+      const net = amount > 1000 ? amount - 1000 : 0;
+      document.getElementById("wdSummaryGross").textContent = formatRupiah(amount);
+      document.getElementById("wdSummaryNet").textContent = formatRupiah(net);
+    };
+
+    // SUBMIT WITHDRAW (MIN 10K, ADMIN 1K)
+    window.submitWithdraw = async (e) => {
+      e.preventDefault();
+      const method = document.getElementById("wdMethod").value;
+      const accountNumber = document.getElementById("wdAccountNumber").value.trim();
+      const accountName = document.getElementById("wdAccountName").value.trim();
+      const amount = Number(document.getElementById("wdAmount").value || 0);
+
+      if (amount < 10000) {
+        return alert("Minimal penarikan saldo adalah Rp 10.000.");
+      }
+      if ((currentUser.balance || 0) < amount) {
+        return alert("Saldo Anda tidak mencukupi.");
+      }
+
+      const btn = document.getElementById("wdSubmitBtn");
+      btn.disabled = true;
+
+      try {
+        const netAmount = amount - 1000;
+        // Potong saldo langsung & buat antrean withdraw
+        await update(ref(db, `users/${currentUser.username}`), {
+          balance: Number(currentUser.balance) - amount
+        });
+
+        await push(ref(db, "withdrawals"), {
+          username: currentUser.username,
+          method,
+          accountNumber,
+          accountName,
+          amount,
+          adminFee: 1000,
+          netAmount,
+          status: "pending",
+          createdAt: Date.now()
+        });
+
+        alert(`Pengajuan withdraw ${formatRupiah(amount)} (terima bersih ${formatRupiah(netAmount)}) berhasil dikirim!`);
+        document.getElementById("wdAmount").value = "";
+        calculateWithdrawNet();
+        navigateTo("history");
+        switchHistoryTab("wd");
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    // KIRIM LIVE CHAT USER
+    window.sendUserChat = async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("userChatInput");
+      const text = input.value.trim();
+      if (!text || !currentUser) return;
+      input.value = "";
+      await push(ref(db, `chats/${currentUser.username}`), {
+        sender: "user",
+        text,
+        timestamp: Date.now()
+      });
+    };
+
+    // POPUP NOTIFIKASI LIVE SETIAP 10 DETIK (DURASI 3 DETIK)
+    const maskedUsers = ["riz***", "and***", "put***", "dim***", "fajar***", "den***", "bay***", "eko***", "wah***", "ari***"];
+    const wdChannels = ["DANA", "GOPAY", "SHOPEEPAY", "BCA", "MANDIRI", "SEABANK"];
+    let tickerToggle = true;
+
+    function triggerLivePopup() {
+      const popup = document.getElementById("liveTickerPopup");
+      const icon = document.getElementById("liveTickerIcon");
+      const title = document.getElementById("liveTickerTitle");
+      const desc = document.getElementById("liveTickerDesc");
+
+      const userMask = maskedUsers[Math.floor(Math.random() * maskedUsers.length)];
+
+      if (tickerToggle) {
+        icon.textContent = "+62";
+        title.textContent = "Nomor Berhasil Terjual";
+        desc.textContent = `${userMask} menjual nomor WhatsApp Indonesia (+62)`;
+      } else {
+        const ch = wdChannels[Math.floor(Math.random() * wdChannels.length)];
+        const nom = [15000, 20000, 25000, 50000, 100000][Math.floor(Math.random() * 5)];
+        icon.textContent = "WD";
+        title.textContent = `Withdraw ${ch} Berhasil`;
+        desc.textContent = `${userMask} menarik dana sebesar ${formatRupiah(nom)}`;
+      }
+      tickerToggle = !tickerToggle;
+
+      popup.classList.remove("hidden", "live-toast-out");
+      popup.classList.add("live-toast-in");
+
+      setTimeout(() => {
+        popup.classList.remove("live-toast-in");
+        popup.classList.add("live-toast-out");
+        setTimeout(() => popup.classList.add("hidden"), 350);
+      }, 3000);
+    }
+
+    setInterval(triggerLivePopup, 10000);
+
+    // AUTO LOGIN JIKA SUDAH TERSIMPAN
+    const savedUser = localStorage.getItem("wssel_user");
+    if (savedUser) {
+      initUserSession(savedUser);
+    }
+  </script>
+</body>
+</html>
