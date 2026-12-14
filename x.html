@@ -14,14 +14,7 @@
         extend: {
           fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
           colors: {
-            navy: {
-              50: '#EFF6FF',
-              100: '#DBEAFE',
-              600: '#1D4ED8',
-              700: '#1E40AF',
-              800: '#1E3A8A',
-              900: '#172554'
-            }
+            navy: { 50: '#EFF6FF', 100: '#DBEAFE', 600: '#1D4ED8', 700: '#1E40AF', 800: '#1E3A8A', 900: '#172554' }
           }
         }
       }
@@ -29,17 +22,11 @@
   </script>
   <style>
     body { background-color: #F8FAFC; color: #0F172A; }
-
     @keyframes smoothAppear {
       0% { opacity: 0; transform: translateY(16px) scale(0.985); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
-
-    .stagger-item {
-      opacity: 0;
-      will-change: transform, opacity;
-      animation: smoothAppear 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
+    .stagger-item { opacity: 0; will-change: transform, opacity; animation: smoothAppear 0.58s cubic-bezier(0.16,1,0.3,1) forwards; }
   </style>
 </head>
 <body class="min-h-screen bg-slate-50">
@@ -53,11 +40,7 @@
         <h1 class="text-xl font-extrabold text-slate-900">WS SEL <span class="text-navy-800">ADMIN</span></h1>
         <p class="text-xs text-slate-500 mt-1">Autentikasi Administrator</p>
       </div>
-
-      <div id="adminLoginError" class="hidden mb-4 p-3 rounded-xl text-xs font-medium bg-red-50 text-red-700 border border-red-200">
-        Username atau password salah.
-      </div>
-
+      <div id="adminLoginError" class="hidden mb-4 p-3 rounded-xl text-xs font-medium bg-red-50 text-red-700 border border-red-200">Username atau password salah.</div>
       <form onsubmit="handleAdminLogin(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1.5">Username</label>
@@ -69,9 +52,7 @@
           <input type="password" id="adminPasswordInput" required placeholder="••••••••"
             class="w-full px-4 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800" />
         </div>
-        <button type="submit" class="w-full py-3 bg-navy-800 hover:bg-navy-900 text-white font-bold text-sm rounded-xl transition shadow-sm">
-          Masuk Panel Admin
-        </button>
+        <button type="submit" class="w-full py-3 bg-navy-800 hover:bg-navy-900 text-white font-bold text-sm rounded-xl transition shadow-sm">Masuk Panel Admin</button>
       </form>
     </div>
   </div>
@@ -87,23 +68,18 @@
           <p class="text-xs text-slate-500">Kuota Tampungan • Broadcast 5s • Edit Negara & User</p>
         </div>
       </div>
-
       <div class="flex flex-wrap items-center gap-2.5">
-        <button onclick="clearSafeCache()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-navy-50 text-slate-700 hover:text-navy-800 border border-slate-200 transition">
-          Clear Cache
-        </button>
+        <button onclick="clearSafeCache()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-navy-50 text-slate-700 hover:text-navy-800 border border-slate-200 transition">Clear Cache</button>
         <button onclick="toggleStoreStatus()" id="storeToggleBtn"
           class="px-4 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-2 bg-emerald-50 text-emerald-700 border-emerald-200">
           <span id="storeToggleDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
           <span id="storeToggleText">TOKO: BUKA</span>
         </button>
-        <button onclick="logoutAdmin()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-600 transition">
-          Keluar
-        </button>
+        <button onclick="logoutAdmin()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-600 transition">Keluar</button>
       </div>
     </header>
 
-    <!-- PENGATURAN KUOTA TAMPUNGAN & BROADCAST POPUP 5 DETIK -->
+    <!-- PENGATURAN KUOTA & BROADCAST -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <div class="stagger-item bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
         <div class="flex items-center justify-between">
@@ -116,12 +92,8 @@
         <div class="flex flex-wrap items-center gap-2.5">
           <input type="number" id="quotaTargetInput" min="0" step="1" placeholder="Contoh: 25"
             class="w-36 px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800" />
-          <button onclick="openStoreWithQuota()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition">
-            Open & Set Kuota
-          </button>
-          <button onclick="resetQuotaBatch()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl transition">
-            Reset Hitungan
-          </button>
+          <button onclick="openStoreWithQuota()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition">Open & Set Kuota</button>
+          <button onclick="resetQuotaBatch()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl transition">Reset Hitungan</button>
         </div>
       </div>
 
@@ -133,39 +105,70 @@
         <form onsubmit="sendBroadcastPopup(event)" class="flex gap-2">
           <input type="text" id="broadcastInput" required placeholder="Tulis pengumuman broadcast..."
             class="flex-1 px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800" />
-          <button type="submit" class="px-4 py-2 bg-navy-800 hover:bg-navy-900 text-white font-bold text-xs rounded-xl transition shrink-0">
-            Kirim Broadcast
-          </button>
+          <button type="submit" class="px-4 py-2 bg-navy-800 hover:bg-navy-900 text-white font-bold text-xs rounded-xl transition shrink-0">Kirim Broadcast</button>
         </form>
       </div>
     </div>
 
-    <!-- KOTAK STATISTIK -->
+    <!-- PENGATURAN WITHDRAW & REFERRAL -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="stagger-item bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+        <div>
+          <h3 class="font-bold text-sm text-slate-900">Pengaturan Withdraw</h3>
+          <p class="text-xs text-slate-500">Atur minimal withdraw dan buka/tutup withdraw.</p>
+        </div>
+        <div class="space-y-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Minimal Withdraw (IDR)</label>
+            <input type="number" id="minWithdrawInput" min="1000" step="500" placeholder="10000"
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800" />
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button onclick="saveMinWithdraw()" class="px-4 py-2 bg-navy-800 hover:bg-navy-900 text-white font-bold text-xs rounded-xl transition">Simpan Minimal</button>
+            <button onclick="toggleWithdrawOpen()" id="wdToggleBtn"
+              class="px-4 py-2 rounded-xl text-xs font-bold border transition bg-emerald-50 text-emerald-700 border-emerald-200">
+              <span id="wdToggleText">WITHDRAW: BUKA</span>
+            </button>
+          </div>
+          <div id="wdClosedReasonBox" class="hidden">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Alasan Withdraw Ditutup</label>
+            <input type="text" id="wdClosedReasonInput" placeholder="Contoh: Sedang maintenance / Saldo habis"
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800" />
+            <button onclick="saveWithdrawClosedReason()" class="mt-2 px-4 py-2 bg-navy-800 hover:bg-navy-900 text-white font-bold text-xs rounded-xl transition">Simpan Alasan</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stagger-item bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+        <div>
+          <h3 class="font-bold text-sm text-slate-900">Pengaturan Referral</h3>
+          <p class="text-xs text-slate-500">Atur bonus referral untuk pendaftaran dan penjualan.</p>
+        </div>
+        <div class="space-y-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Bonus Daftar (IDR)</label>
+            <input type="number" id="refBonusSignupInput" min="0" step="50" placeholder="100"
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Bonus Jual (IDR)</label>
+            <input type="number" id="refBonusSellInput" min="0" step="50" placeholder="500"
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800" />
+          </div>
+          <button onclick="saveReferralBonuses()" class="px-4 py-2 bg-navy-800 hover:bg-navy-900 text-white font-bold text-xs rounded-xl transition">Simpan Bonus Referral</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATISTIK -->
     <div id="adminStatsGrid" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-      <div class="stagger-item bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <span class="text-[11px] text-slate-500 font-medium">Total Saldo Dibayar</span>
-        <p id="statTotalPaid" class="text-lg font-extrabold text-emerald-700 mt-1">Rp 0</p>
-      </div>
-      <div class="stagger-item bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <span class="text-[11px] text-slate-500 font-medium">Saldo Pending (WD)</span>
-        <p id="statPendingWdAmount" class="text-lg font-extrabold text-amber-700 mt-1">Rp 0</p>
-      </div>
-      <div class="stagger-item bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <span class="text-[11px] text-slate-500 font-medium">Keseluruhan Saldo User</span>
-        <p id="statAllUsersBalance" class="text-lg font-extrabold text-navy-800 mt-1">Rp 0</p>
-      </div>
-      <div class="stagger-item bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <span class="text-[11px] text-slate-500 font-medium">Setoran Menunggu</span>
-        <p id="statPendingOrders" class="text-xl font-extrabold text-slate-900 mt-1">0</p>
-      </div>
-      <div class="stagger-item bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <span class="text-[11px] text-slate-500 font-medium">Nomor ACC</span>
-        <p id="statApprovedOrders" class="text-xl font-extrabold text-slate-900 mt-1">0</p>
-      </div>
-      <div class="stagger-item bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <span class="text-[11px] text-slate-500 font-medium">Total User</span>
-        <p id="statTotalUsers" class="text-xl font-extrabold text-slate-900 mt-1">0</p>
-      </div>
+      <div class="stagger-item bg-white border border-slate-200 rounded-2xl p-4 shadow-sm"><span class="text-[11px] text-slate-500 font-medium">Total Saldo Dibayar</span><p id="statTotalPaid" class="text-lg font-extrabold text-emerald-700 mt-1">Rp 0</p></div>
+      <div class="stagger-item bg-white border border-slate-200 rounded-2xl p-4 shadow-sm"><span class="text-[11px] text-slate-500 font-medium">Saldo Pending (WD)</span><p id="statPendingWdAmount" class="text-lg font-extrabold text-amber-700 mt-1">Rp 0</p></div>
+      <div class="stagger-item bg-white border border-slate-200 rounded-2xl p-4 shadow-sm"><span class="text-[11px] text-slate-500 font-medium">Keseluruhan Saldo User</span><p id="statAllUsersBalance" class="text-lg font-extrabold text-navy-800 mt-1">Rp 0</p></div>
+      <div class="stagger-item bg-white border border-slate-200 rounded-2xl p-4 shadow-sm"><span class="text-[11px] text-slate-500 font-medium">Setoran Menunggu</span><p id="statPendingOrders" class="text-xl font-extrabold text-slate-900 mt-1">0</p></div>
+      <div class="stagger-item bg-white border border-slate-200 rounded-2xl p-4 shadow-sm"><span class="text-[11px] text-slate-500 font-medium">Nomor ACC</span><p id="statApprovedOrders" class="text-xl font-extrabold text-slate-900 mt-1">0</p></div>
+      <div class="stagger-item bg-white border border-slate-200 rounded-2xl p-4 shadow-sm"><span class="text-[11px] text-slate-500 font-medium">Total User</span><p id="statTotalUsers" class="text-xl font-extrabold text-slate-900 mt-1">0</p></div>
+      <div class="stagger-item bg-white border border-slate-200 rounded-2xl p-4 shadow-sm"><span class="text-[11px] text-slate-500 font-medium">Banding Pending</span><p id="statPendingAppeals" class="text-xl font-extrabold text-red-700 mt-1">0</p></div>
     </div>
 
     <!-- Tabs -->
@@ -175,17 +178,16 @@
       <button onclick="switchAdminTab('withdrawals')" id="atab-withdrawals" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:text-navy-800 shrink-0">Kelola Withdraw</button>
       <button onclick="switchAdminTab('users')" id="atab-users" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:text-navy-800 shrink-0">Kelola User</button>
       <button onclick="switchAdminTab('chat')" id="atab-chat" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:text-navy-800 shrink-0">Live Chat User</button>
+      <button onclick="switchAdminTab('appeals')" id="atab-appeals" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:text-navy-800 shrink-0">Banding Akun</button>
     </div>
 
-    <!-- TAB 1: KELOLA SETORAN & OTP -->
+    <!-- TAB 1: ORDERS -->
     <section id="asec-orders" class="stagger-item bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
       <h2 class="font-bold text-base text-slate-900 mb-4">Antrean Setoran Nomor & Verifikasi OTP</h2>
-      <div id="adminOrdersList" class="space-y-3">
-        <p class="text-xs text-slate-400 text-center py-8">Memuat data setoran...</p>
-      </div>
+      <div id="adminOrdersList" class="space-y-3"><p class="text-xs text-slate-400 text-center py-8">Memuat data setoran...</p></div>
     </section>
 
-    <!-- TAB 2: SET HARGA NEGARA & HARGA DEFAULT -->
+    <!-- TAB 2: COUNTRIES -->
     <section id="asec-countries" class="hidden space-y-4">
       <div class="stagger-item bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
         <h2 class="font-bold text-base text-slate-900 mb-1">Harga Semua Negara Lain (Default)</h2>
@@ -193,37 +195,27 @@
         <div class="flex flex-wrap items-center gap-3">
           <input type="number" id="defaultCountryPriceInput" min="100" step="1" placeholder="Harga IDR (cth: 1300)"
             class="w-full sm:w-60 px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800" />
-          <button onclick="saveDefaultCountryPrice()" class="px-4 py-2.5 bg-navy-800 hover:bg-navy-900 text-white font-bold text-xs rounded-xl transition">
-            Simpan Harga Semua Negara Lain
-          </button>
+          <button onclick="saveDefaultCountryPrice()" class="px-4 py-2.5 bg-navy-800 hover:bg-navy-900 text-white font-bold text-xs rounded-xl transition">Simpan Harga Semua Negara Lain</button>
         </div>
       </div>
-
       <div class="stagger-item bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
         <h2 class="font-bold text-base text-slate-900 mb-1">Masukkan Negara, Kode Negara & Harga (IDR)</h2>
         <p class="text-xs text-slate-500 mb-4">Isi bendera, nama negara, kode negara (contoh: +62), dan harga IDR.</p>
         <form onsubmit="saveCountryRate(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3">
-          <input type="text" id="countryFlagInput" placeholder="Bendera (cth: 🇮🇩)"
-            class="px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800" />
-          <input type="text" id="countryNameInput" required placeholder="Nama Negara (cth: Indonesia)"
-            class="px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800" />
-          <input type="text" id="countryDialInput" required placeholder="Kode Negara (cth: +62)"
-            class="px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800" />
-          <input type="number" id="countryPriceInput" required min="100" step="1" placeholder="Harga IDR (cth: 2999)"
-            class="px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800" />
-          <button type="submit" class="py-2.5 px-4 bg-navy-800 hover:bg-navy-900 text-white font-bold text-xs rounded-xl transition">
-            Simpan Negara
-          </button>
+          <input type="text" id="countryFlagInput" placeholder="Bendera (cth: 🇮🇩)" class="px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800" />
+          <input type="text" id="countryNameInput" required placeholder="Nama Negara (cth: Indonesia)" class="px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800" />
+          <input type="text" id="countryDialInput" required placeholder="Kode Negara (cth: +62)" class="px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800" />
+          <input type="number" id="countryPriceInput" required min="100" step="1" placeholder="Harga IDR (cth: 2999)" class="px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800" />
+          <button type="submit" class="py-2.5 px-4 bg-navy-800 hover:bg-navy-900 text-white font-bold text-xs rounded-xl transition">Simpan Negara</button>
         </form>
       </div>
-
       <div class="stagger-item bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
         <h3 class="font-bold text-sm text-slate-900 mb-3">Daftar Harga Negara Tersimpan</h3>
         <div id="adminCountriesList" class="divide-y divide-slate-100 text-sm"></div>
       </div>
     </section>
 
-    <!-- TAB 3: KELOLA WITHDRAW -->
+    <!-- TAB 3: WITHDRAWALS -->
     <section id="asec-withdrawals" class="hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
       <div class="stagger-item">
         <h2 class="font-bold text-base text-slate-900 mb-4">Permintaan Penarikan Dana (Withdraw)</h2>
@@ -231,7 +223,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: KELOLA USER -->
+    <!-- TAB 4: USERS -->
     <section id="asec-users" class="hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
       <div class="stagger-item">
         <h2 class="font-bold text-base text-slate-900 mb-4">Daftar Pengguna Terdaftar</h2>
@@ -239,7 +231,7 @@
       </div>
     </section>
 
-    <!-- TAB 5: LIVE CHAT USER -->
+    <!-- TAB 5: CHAT -->
     <section id="asec-chat" class="hidden bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
       <div class="stagger-item grid grid-cols-1 md:grid-cols-3 min-h-[480px]">
         <div class="border-r border-slate-200 p-3 bg-slate-50/60">
@@ -247,9 +239,7 @@
           <div id="adminChatUserList" class="space-y-1 mt-1"></div>
         </div>
         <div class="md:col-span-2 flex flex-col">
-          <div id="adminChatHeader" class="p-3.5 border-b border-slate-200 font-bold text-xs text-slate-800">
-            Pilih user di sebelah kiri untuk membalas pesan
-          </div>
+          <div id="adminChatHeader" class="p-3.5 border-b border-slate-200 font-bold text-xs text-slate-800">Pilih user di sebelah kiri untuk membalas pesan</div>
           <div id="adminChatMessages" class="flex-1 p-4 overflow-y-auto space-y-2.5 bg-slate-50/40 max-h-[340px]"></div>
           <form onsubmit="sendAdminChat(event)" class="p-3 border-t border-slate-200 flex gap-2 bg-white">
             <input type="text" id="adminChatInput" placeholder="Balas pesan user..."
@@ -259,9 +249,17 @@
         </div>
       </div>
     </section>
+
+    <!-- TAB 6: APPEALS -->
+    <section id="asec-appeals" class="hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+      <div class="stagger-item">
+        <h2 class="font-bold text-base text-slate-900 mb-4">Permohonan Banding Akun</h2>
+        <div id="adminAppealsList" class="space-y-3"></div>
+      </div>
+    </section>
   </div>
 
-  <!-- MODAL ALASAN REJECT -->
+  <!-- MODAL REJECT -->
   <div id="rejectModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-5 shadow-lg space-y-4">
       <div>
@@ -269,7 +267,12 @@
         <p id="rejectModalSubtitle" class="text-xs text-slate-500 mt-0.5">Wajib diisi agar user mengetahui alasan penolakan.</p>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Alasan Penolakan</label>
+        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Alasan Cepat</label>
+        <select id="rejectQuickSelect" onchange="applyQuickRejectReason()"
+          class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800 mb-2">
+          <option value="">-- Pilih alasan cepat --</option>
+        </select>
+        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Atau Tulis Manual</label>
         <textarea id="rejectReasonInput" rows="3" required placeholder="Contoh: OTP tidak valid / Nomor sudah terpakai / Rekening tidak cocok"
           class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800"></textarea>
       </div>
@@ -280,27 +283,15 @@
     </div>
   </div>
 
-  <!-- MODAL EDIT NEGARA -->
+  <!-- MODAL EDIT COUNTRY -->
   <div id="editCountryModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-5 shadow-lg space-y-3">
       <h3 class="font-extrabold text-base text-slate-900">Edit Data Negara</h3>
       <input type="hidden" id="editCountryId" />
-      <div>
-        <label class="block text-xs font-semibold text-slate-700 mb-1">Bendera</label>
-        <input type="text" id="editCountryFlag" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl" />
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Negara</label>
-        <input type="text" id="editCountryName" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl" />
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Negara</label>
-        <input type="text" id="editCountryDial" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl" />
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-700 mb-1">Harga (IDR)</label>
-        <input type="number" id="editCountryPrice" min="100" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl" />
-      </div>
+      <div><label class="block text-xs font-semibold text-slate-700 mb-1">Bendera</label><input type="text" id="editCountryFlag" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl" /></div>
+      <div><label class="block text-xs font-semibold text-slate-700 mb-1">Nama Negara</label><input type="text" id="editCountryName" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl" /></div>
+      <div><label class="block text-xs font-semibold text-slate-700 mb-1">Kode Negara</label><input type="text" id="editCountryDial" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl" /></div>
+      <div><label class="block text-xs font-semibold text-slate-700 mb-1">Harga (IDR)</label><input type="number" id="editCountryPrice" min="100" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl" /></div>
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeEditCountryModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">Batal</button>
         <button onclick="saveEditedCountry()" class="px-4 py-2 rounded-xl text-xs font-bold bg-navy-800 hover:bg-navy-900 text-white">Simpan Perubahan</button>
@@ -308,23 +299,48 @@
     </div>
   </div>
 
-  <!-- MODAL EDIT USER (PASSWORD BARU & SALDO) -->
+  <!-- MODAL EDIT USER -->
   <div id="editUserModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-5 shadow-lg space-y-3">
       <h3 class="font-extrabold text-base text-slate-900">Edit Akun User</h3>
       <input type="hidden" id="editUserUsername" />
-      <div>
-        <label class="block text-xs font-semibold text-slate-700 mb-1">Password Baru (Kosongkan jika tidak diganti)</label>
-        <input type="text" id="editUserNewPassword" placeholder="Masukkan password baru"
-          class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl" />
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-700 mb-1">Saldo User (IDR)</label>
-        <input type="number" id="editUserBalance" min="0" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl" />
-      </div>
+      <div><label class="block text-xs font-semibold text-slate-700 mb-1">Password Baru (Kosongkan jika tidak diganti)</label><input type="text" id="editUserNewPassword" placeholder="Masukkan password baru" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl" /></div>
+      <div><label class="block text-xs font-semibold text-slate-700 mb-1">Saldo User (IDR)</label><input type="number" id="editUserBalance" min="0" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl" /></div>
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeEditUserModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">Batal</button>
         <button onclick="saveEditedUser()" class="px-4 py-2 rounded-xl text-xs font-bold bg-navy-800 hover:bg-navy-900 text-white">Simpan User</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL BAN USER -->
+  <div id="banUserModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-5 shadow-lg space-y-4">
+      <div>
+        <h3 class="font-extrabold text-base text-slate-900">Ban User</h3>
+        <p id="banUserSubtitle" class="text-xs text-slate-500 mt-0.5">Pilih alasan ban atau tulis manual.</p>
+      </div>
+      <input type="hidden" id="banUsernameHidden" />
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Alasan Cepat</label>
+        <select id="banQuickSelect" onchange="applyQuickBanReason()"
+          class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800 mb-2">
+          <option value="">-- Pilih alasan cepat --</option>
+          <option value="Pelanggaran ketentuan layanan">Pelanggaran ketentuan layanan</option>
+          <option value="Penipuan / Fraud">Penipuan / Fraud</option>
+          <option value="Spam / Flooding chat">Spam / Flooding chat</option>
+          <option value="Nomor tidak valid / OTP gagal berulang">Nomor tidak valid / OTP gagal berulang</option>
+          <option value="Penyalahgunaan referral">Penyalahgunaan referral</option>
+          <option value="Penggunaan kata kasar">Penggunaan kata kasar</option>
+          <option value="Dugaan akun ganda / multi-account">Dugaan akun ganda / multi-account</option>
+        </select>
+        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Atau Tulis Manual</label>
+        <textarea id="banReasonInput" rows="3" required placeholder="Tulis alasan ban..."
+          class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-navy-800"></textarea>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeBanModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">Batal</button>
+        <button onclick="submitBanUser()" class="px-4 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white">Ban User</button>
       </div>
     </div>
   </div>
@@ -345,7 +361,7 @@
     };
 
     const TG_BOT_TOKEN = "9274521832:AAGQXS3C8-93RwSRsZoIHa5y-0jTppnWrBs";
-    const REF_SELL_BONUS = 500;
+    const REF_SELL_BONUS_DEFAULT = 500;
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
@@ -355,18 +371,21 @@
     let countriesCache = {};
     let withdrawalsCache = {};
     let chatsCache = {};
+    let appealsCache = {};
     let selectedChatUser = null;
     let storeOpenState = true;
     let quotaTargetState = 0;
     let collectedInBatchState = 0;
+    let withdrawOpenState = true;
+    let withdrawClosedReasonState = "";
+    let minWithdrawState = 10000;
+    let refBonusSignupState = 100;
+    let refBonusSellState = 500;
     let rejectContext = null;
     let lastUpdateOffset = Number(localStorage.getItem("wssel_tg_offset") || 0);
 
     const fmtRp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
-
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
+    function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));}
 
     function runStaggerInSection(el) {
       if (!el) return;
@@ -390,32 +409,23 @@
       }
     };
 
-    window.logoutAdmin = () => {
-      sessionStorage.removeItem("wssel_admin_auth");
-      location.reload();
-    };
+    window.logoutAdmin = () => { sessionStorage.removeItem("wssel_admin_auth"); location.reload(); };
 
     window.clearSafeCache = async () => {
       if (!confirm("Bersihkan riwayat selesai (ACC/Reject/Dibatalkan)? Database user & daftar harga tetap aman.")) return;
       try {
         for (const [id, o] of Object.entries(ordersCache)) {
-          if (["approved", "rejected", "cancelled"].includes(o.status)) {
-            await remove(ref(db, `orders/${id}`));
-          }
+          if (["approved","rejected","cancelled"].includes(o.status)) await remove(ref(db, `orders/${id}`));
         }
         for (const [id, w] of Object.entries(withdrawalsCache)) {
-          if (["approved", "rejected"].includes(w.status)) {
-            await remove(ref(db, `withdrawals/${id}`));
-          }
+          if (["approved","rejected"].includes(w.status)) await remove(ref(db, `withdrawals/${id}`));
         }
         alert("Cache & riwayat selesai dibersihkan. Database User & Harga tetap aman!");
-      } catch (err) {
-        alert("Gagal clear cache: " + err.message);
-      }
+      } catch (err) { alert("Gagal clear cache: " + err.message); }
     };
 
     window.switchAdminTab = (tab) => {
-      ["orders", "countries", "withdrawals", "users", "chat"].forEach((t) => {
+      ["orders","countries","withdrawals","users","chat","appeals"].forEach((t) => {
         const sec = document.getElementById(`asec-${t}`);
         const active = t === tab;
         sec.classList.toggle("hidden", !active);
@@ -426,35 +436,55 @@
       });
     };
 
-    window.toggleStoreStatus = async () => {
-      await update(ref(db, "settings"), { storeOpen: !storeOpenState });
-    };
+    window.toggleStoreStatus = async () => { await update(ref(db, "settings"), { storeOpen: !storeOpenState }); };
 
     window.openStoreWithQuota = async () => {
       const target = Math.max(0, Number(document.getElementById("quotaTargetInput").value || 0));
-      await update(ref(db, "settings"), {
-        storeOpen: true,
-        quotaTarget: target,
-        collectedInBatch: 0
-      });
+      await update(ref(db, "settings"), { storeOpen: true, quotaTarget: target, collectedInBatch: 0 });
       alert(`Toko dibuka dengan target tampungan ${target > 0 ? target + " nomor" : "tanpa batas"}!`);
     };
 
-    window.resetQuotaBatch = async () => {
-      await update(ref(db, "settings"), { collectedInBatch: 0 });
-    };
+    window.resetQuotaBatch = async () => { await update(ref(db, "settings"), { collectedInBatch: 0 }); };
 
     window.sendBroadcastPopup = async (e) => {
       e.preventDefault();
       const inp = document.getElementById("broadcastInput");
       const text = inp.value.trim();
       if (!text) return;
-      await set(ref(db, "broadcast"), {
-        text,
-        timestamp: Date.now()
-      });
+      await set(ref(db, "broadcast"), { text, timestamp: Date.now() });
       inp.value = "";
       alert("Broadcast terkirim dan akan muncul sebagai popup 5 detik di user!");
+    };
+
+    // ===== WITHDRAW SETTINGS =====
+    window.saveMinWithdraw = async () => {
+      const v = Number(document.getElementById("minWithdrawInput").value);
+      if (!v || v < 1000) return alert("Minimal withdraw minimal Rp 1.000.");
+      await update(ref(db, "settings"), { minWithdraw: v });
+      alert("Minimal withdraw disimpan!");
+    };
+
+    window.toggleWithdrawOpen = async () => {
+      const newState = !withdrawOpenState;
+      await update(ref(db, "settings"), {
+        withdrawOpen: newState,
+        withdrawClosedReason: newState ? "" : (withdrawClosedReasonState || "Penarikan saldo sementara dinonaktifkan admin.")
+      });
+    };
+
+    window.saveWithdrawClosedReason = async () => {
+      const r = document.getElementById("wdClosedReasonInput").value.trim();
+      if (!r) return alert("Tulis alasan penutupan withdraw.");
+      await update(ref(db, "settings"), { withdrawClosedReason: r, withdrawOpen: false });
+      alert("Alasan penutupan withdraw disimpan!");
+    };
+
+    // ===== REFERRAL SETTINGS =====
+    window.saveReferralBonuses = async () => {
+      const signup = Math.max(0, Number(document.getElementById("refBonusSignupInput").value || 0));
+      const sell = Math.max(0, Number(document.getElementById("refBonusSellInput").value || 0));
+      await update(ref(db, "settings"), { refBonusSignup: signup, refBonusSell: sell });
+      alert("Bonus referral disimpan!");
     };
 
     function refreshSummaryBoxes() {
@@ -464,15 +494,13 @@
       document.getElementById("statTotalUsers").textContent = usersArr.length;
 
       const wdArr = Object.values(withdrawalsCache);
-      const totalPaid = wdArr
-        .filter((w) => w.status === "approved")
-        .reduce((sum, w) => sum + Number(w.netAmount ?? w.amount ?? 0), 0);
-      const totalPendingWd = wdArr
-        .filter((w) => w.status === "pending")
-        .reduce((sum, w) => sum + Number(w.amount || 0), 0);
-
+      const totalPaid = wdArr.filter(w => w.status === "approved").reduce((sum, w) => sum + Number(w.netAmount ?? w.amount ?? 0), 0);
+      const totalPendingWd = wdArr.filter(w => w.status === "pending").reduce((sum, w) => sum + Number(w.amount || 0), 0);
       document.getElementById("statTotalPaid").textContent = fmtRp(totalPaid);
       document.getElementById("statPendingWdAmount").textContent = fmtRp(totalPendingWd);
+
+      const appealsArr = Object.values(appealsCache);
+      document.getElementById("statPendingAppeals").textContent = appealsArr.filter(a => a.status === "pending").length;
     }
 
     function showAdminDashboard() {
@@ -489,6 +517,11 @@
         storeOpenState = s.storeOpen !== undefined ? Boolean(s.storeOpen) : true;
         quotaTargetState = Number(s.quotaTarget || 0);
         collectedInBatchState = Number(s.collectedInBatch || 0);
+        withdrawOpenState = s.withdrawOpen !== undefined ? Boolean(s.withdrawOpen) : true;
+        withdrawClosedReasonState = s.withdrawClosedReason || "";
+        minWithdrawState = Number(s.minWithdraw || 10000);
+        refBonusSignupState = Number(s.refBonusSignup || 100);
+        refBonusSellState = Number(s.refBonusSell || 500);
 
         const btn = document.getElementById("storeToggleBtn");
         const dot = document.getElementById("storeToggleDot");
@@ -510,6 +543,30 @@
 
         const defInput = document.getElementById("defaultCountryPriceInput");
         if (document.activeElement !== defInput) defInput.value = s.defaultPrice ?? 1300;
+
+        const minWdInput = document.getElementById("minWithdrawInput");
+        if (document.activeElement !== minWdInput) minWdInput.value = minWithdrawState;
+
+        const rsInput = document.getElementById("refBonusSignupInput");
+        if (document.activeElement !== rsInput) rsInput.value = refBonusSignupState;
+
+        const rjInput = document.getElementById("refBonusSellInput");
+        if (document.activeElement !== rjInput) rjInput.value = refBonusSellState;
+
+        const wdBtn = document.getElementById("wdToggleBtn");
+        const wdTxt = document.getElementById("wdToggleText");
+        const wdReasonBox = document.getElementById("wdClosedReasonBox");
+        if (withdrawOpenState) {
+          wdBtn.className = "px-4 py-2 rounded-xl text-xs font-bold border transition bg-emerald-50 text-emerald-700 border-emerald-200";
+          wdTxt.textContent = "WITHDRAW: BUKA";
+          wdReasonBox.classList.add("hidden");
+        } else {
+          wdBtn.className = "px-4 py-2 rounded-xl text-xs font-bold border transition bg-red-50 text-red-700 border-red-200";
+          wdTxt.textContent = "WITHDRAW: TUTUP";
+          wdReasonBox.classList.remove("hidden");
+          const ri = document.getElementById("wdClosedReasonInput");
+          if (document.activeElement !== ri) ri.value = withdrawClosedReasonState;
+        }
       });
 
       onValue(ref(db, "users"), (snap) => {
@@ -540,6 +597,12 @@
         if (selectedChatUser) renderChatMessages(selectedChatUser);
       });
 
+      onValue(ref(db, "appeals"), (snap) => {
+        appealsCache = snap.val() || {};
+        refreshSummaryBoxes();
+        renderAppeals();
+      });
+
       startTelegramControlPolling();
     }
 
@@ -550,48 +613,68 @@
           const res = await fetch(url);
           const data = await res.json();
           if (!data.ok || !Array.isArray(data.result)) return;
-
           for (const upd of data.result) {
             lastUpdateOffset = upd.update_id + 1;
             localStorage.setItem("wssel_tg_offset", String(lastUpdateOffset));
-
             const cq = upd.callback_query;
             if (!cq || !cq.data) continue;
-
             const [action, orderId] = cq.data.split(":");
             if (!orderId) continue;
-
-            if (action === "getotp") {
-              await window.adminGetOtp(orderId);
-            } else if (action === "acc") {
-              await window.adminApproveOrder(orderId);
-            } else if (action === "reject") {
-              await update(ref(db, `orders/${orderId}`), {
-                status: "rejected",
-                rejectReason: "Ditolak melalui kontrol Bot Telegram."
-              });
+            if (action === "getotp") await window.adminGetOtp(orderId);
+            else if (action === "acc") await window.adminApproveOrder(orderId);
+            else if (action === "reject") {
+              await update(ref(db, `orders/${orderId}`), { status: "rejected", rejectReason: "Ditolak melalui kontrol Bot Telegram." });
             }
-
             await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/answerCallbackQuery`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                callback_query_id: cq.id,
-                text: `Aksi ${action.toUpperCase()} diproses!`
-              })
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ callback_query_id: cq.id, text: `Aksi ${action.toUpperCase()} diproses!` })
             });
           }
         } catch (_) {}
       }, 3000);
     }
 
+    // ===== REJECT MODAL WITH QUICK REASONS =====
+    const ORDER_REJECT_REASONS = [
+      "OTP tidak valid / salah",
+      "Nomor sudah pernah digunakan",
+      "Nomor tidak bisa menerima OTP",
+      "Nomor tidak aktif",
+      "Harga tidak sesuai",
+      "Duplikat / spam setoran",
+      "Dibatalkan oleh sistem",
+      "Lainnya (tulis manual)"
+    ];
+    const WD_REJECT_REASONS = [
+      "Nomor rekening tidak valid",
+      "Nama pemilik tidak sesuai",
+      "Saldo tidak mencukupi",
+      "Metode pembayaran gangguan",
+      "Akun terindikasi fraud",
+      "Dibatalkan oleh sistem",
+      "Lainnya (tulis manual)"
+    ];
+
     window.openRejectModal = (kind, id, labelText) => {
       rejectContext = { kind, id };
       document.getElementById("rejectModalTitle").textContent = kind === "order" ? "Reject Setoran Nomor" : "Reject Penarikan (Withdraw)";
       document.getElementById("rejectModalSubtitle").textContent = labelText || "Tuliskan alasan penolakan untuk user.";
       document.getElementById("rejectReasonInput").value = "";
+      const sel = document.getElementById("rejectQuickSelect");
+      const reasons = kind === "order" ? ORDER_REJECT_REASONS : WD_REJECT_REASONS;
+      sel.innerHTML = `<option value="">-- Pilih alasan cepat --</option>` + reasons.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("");
       document.getElementById("rejectModal").classList.remove("hidden");
       document.getElementById("rejectReasonInput").focus();
+    };
+
+    window.applyQuickRejectReason = () => {
+      const val = document.getElementById("rejectQuickSelect").value;
+      if (val && !val.startsWith("Lainnya")) {
+        document.getElementById("rejectReasonInput").value = val;
+      } else if (val.startsWith("Lainnya")) {
+        document.getElementById("rejectReasonInput").value = "";
+        document.getElementById("rejectReasonInput").focus();
+      }
     };
 
     window.closeRejectModal = () => {
@@ -603,7 +686,6 @@
       if (!rejectContext) return;
       const reason = document.getElementById("rejectReasonInput").value.trim();
       if (!reason) return alert("Silakan isi alasan penolakan terlebih dahulu.");
-
       const { kind, id } = rejectContext;
       if (kind === "order") {
         await update(ref(db, `orders/${id}`), { status: "rejected", rejectReason: reason });
@@ -611,29 +693,25 @@
         const w = withdrawalsCache[id];
         if (w && w.status === "pending") {
           const u = usersCache[w.username];
-          if (u) {
-            await update(ref(db, `users/${w.username}`), { balance: Number(u.balance || 0) + Number(w.amount || 0) });
-          }
+          if (u) await update(ref(db, `users/${w.username}`), { balance: Number(u.balance || 0) + Number(w.amount || 0) });
           await update(ref(db, `withdrawals/${id}`), { status: "rejected", rejectReason: reason });
         }
       }
       closeRejectModal();
     };
 
+    // ===== ORDERS RENDER =====
     function renderOrders() {
-      const list = Object.entries(ordersCache)
-        .map(([id, v]) => ({ id, ...v }))
+      const list = Object.entries(ordersCache).map(([id, v]) => ({ id, ...v }))
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-      document.getElementById("statPendingOrders").textContent = list.filter((o) => ["waiting_admin", "waiting_otp", "otp_submitted"].includes(o.status)).length;
-      document.getElementById("statApprovedOrders").textContent = list.filter((o) => o.status === "approved").length;
+      document.getElementById("statPendingOrders").textContent = list.filter(o => ["waiting_admin","waiting_otp","otp_submitted"].includes(o.status)).length;
+      document.getElementById("statApprovedOrders").textContent = list.filter(o => o.status === "approved").length;
 
       const container = document.getElementById("adminOrdersList");
       if (!list.length) {
         container.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">Belum ada setoran nomor.</p>`;
         return;
       }
-
       container.innerHTML = list.map((o) => {
         const statusLabel = {
           waiting_admin: `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Menunggu Get OTP</span>`,
@@ -643,11 +721,9 @@
           rejected: `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200">Reject</span>`,
           cancelled: `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">Dibatalkan</span>`
         }[o.status] || o.status;
-
-        const isActive = ["waiting_admin", "waiting_otp", "otp_submitted"].includes(o.status);
+        const isActive = ["waiting_admin","waiting_otp","otp_submitted"].includes(o.status);
         const reasonText = (o.status === "rejected" && o.rejectReason)
           ? `<p class="text-[11px] text-red-600 mt-1">Alasan: ${escapeHtml(o.rejectReason)}</p>` : "";
-
         return `
           <div class="p-4 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-4 bg-white">
             <div>
@@ -659,20 +735,11 @@
               <p class="text-xs text-slate-500 mt-1">User: <strong class="text-slate-700">@${escapeHtml(o.username)}</strong> • Tarif: <strong class="text-navy-800">${fmtRp(o.price)}</strong></p>
               ${reasonText}
             </div>
-
             ${isActive ? `
               <div class="flex items-center gap-2">
-                ${o.status === "waiting_admin" ? `
-                  <button onclick="adminGetOtp('${o.id}')" class="px-3.5 py-2 bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold rounded-xl transition">
-                    Get OTP
-                  </button>
-                ` : ""}
-                <button onclick="adminApproveOrder('${o.id}')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition">
-                  ACC
-                </button>
-                <button onclick="openRejectModal('order', '${o.id}', 'Nomor ${escapeHtml(o.formattedPhone || o.phone)} dari @${escapeHtml(o.username)}')" class="px-3.5 py-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold rounded-xl transition">
-                  Reject
-                </button>
+                ${o.status === "waiting_admin" ? `<button onclick="adminGetOtp('${o.id}')" class="px-3.5 py-2 bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold rounded-xl transition">Get OTP</button>` : ""}
+                <button onclick="adminApproveOrder('${o.id}')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition">ACC</button>
+                <button onclick="openRejectModal('order', '${o.id}', 'Nomor ${escapeHtml(o.formattedPhone || o.phone)} dari @${escapeHtml(o.username)}')" class="px-3.5 py-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold rounded-xl transition">Reject</button>
               </div>
             ` : ""}
           </div>
@@ -680,9 +747,7 @@
       }).join("");
     }
 
-    window.adminGetOtp = async (orderId) => {
-      await update(ref(db, `orders/${orderId}`), { status: "waiting_otp" });
-    };
+    window.adminGetOtp = async (orderId) => { await update(ref(db, `orders/${orderId}`), { status: "waiting_otp" }); };
 
     window.adminApproveOrder = async (orderId) => {
       const snap = await get(ref(db, `orders/${orderId}`));
@@ -698,20 +763,21 @@
           totalSold: Number(u.totalSold || 0) + 1,
           totalEarned: Number(u.totalEarned || 0) + Number(o.price || 0)
         });
-
         const refBy = u.referredBy || o.referredBy;
         if (refBy) {
           const refSnap = await get(ref(db, `users/${refBy}`));
           if (refSnap.exists()) {
             const refUser = refSnap.val();
+            const settingsSnap = await get(ref(db, "settings"));
+            const s = settingsSnap.val() || {};
+            const sellBonus = Number(s.refBonusSell || REF_SELL_BONUS_DEFAULT);
             await update(ref(db, `users/${refBy}`), {
-              balance: Number(refUser.balance || 0) + REF_SELL_BONUS,
-              referralEarned: Number(refUser.referralEarned || 0) + REF_SELL_BONUS
+              balance: Number(refUser.balance || 0) + sellBonus,
+              referralEarned: Number(refUser.referralEarned || 0) + sellBonus
             });
           }
         }
       }
-
       await update(ref(db, `orders/${orderId}`), { status: "approved" });
     };
 
@@ -730,7 +796,6 @@
       if (!dial.startsWith("+")) dial = "+" + dial;
       const price = Number(document.getElementById("countryPriceInput").value);
       const key = "code_" + dial.replace(/[^0-9]/g, "");
-
       await set(ref(db, `countries/${key}`), { flag, name, dial, price });
       e.target.reset();
     };
@@ -738,10 +803,7 @@
     function renderCountries(map) {
       const entries = Object.entries(map);
       const el = document.getElementById("adminCountriesList");
-      if (!entries.length) {
-        el.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Belum ada negara.</p>`;
-        return;
-      }
+      if (!entries.length) { el.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Belum ada negara.</p>`; return; }
       el.innerHTML = entries.map(([id, c]) => `
         <div class="py-3 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -758,8 +820,7 @@
     }
 
     window.openEditCountryModal = (id) => {
-      const c = countriesCache[id];
-      if (!c) return;
+      const c = countriesCache[id]; if (!c) return;
       document.getElementById("editCountryId").value = id;
       document.getElementById("editCountryFlag").value = c.flag || "🌐";
       document.getElementById("editCountryName").value = c.name || "";
@@ -767,10 +828,7 @@
       document.getElementById("editCountryPrice").value = c.price || 0;
       document.getElementById("editCountryModal").classList.remove("hidden");
     };
-
-    window.closeEditCountryModal = () => {
-      document.getElementById("editCountryModal").classList.add("hidden");
-    };
+    window.closeEditCountryModal = () => document.getElementById("editCountryModal").classList.add("hidden");
 
     window.saveEditedCountry = async () => {
       const id = document.getElementById("editCountryId").value;
@@ -780,7 +838,6 @@
       if (!dial.startsWith("+")) dial = "+" + dial;
       const price = Number(document.getElementById("editCountryPrice").value);
       if (!name || !dial || price < 100) return alert("Lengkapi data negara dan harga minimal Rp 100.");
-
       await update(ref(db, `countries/${id}`), { flag, name, dial, price });
       closeEditCountryModal();
     };
@@ -791,15 +848,10 @@
     };
 
     function renderWithdrawals() {
-      const list = Object.entries(withdrawalsCache)
-        .map(([id, v]) => ({ id, ...v }))
+      const list = Object.entries(withdrawalsCache).map(([id, v]) => ({ id, ...v }))
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
       const el = document.getElementById("adminWdList");
-      if (!list.length) {
-        el.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">Belum ada pengajuan withdraw.</p>`;
-        return;
-      }
+      if (!list.length) { el.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">Belum ada pengajuan withdraw.</p>`; return; }
       el.innerHTML = list.map((w) => {
         const reasonText = (w.status === "rejected" && w.rejectReason)
           ? `<p class="text-[11px] text-red-600 mt-1">Alasan Reject: ${escapeHtml(w.rejectReason)}</p>` : "";
@@ -821,16 +873,11 @@
       }).join("");
     }
 
-    window.approveWd = async (id) => {
-      await update(ref(db, `withdrawals/${id}`), { status: "approved" });
-    };
+    window.approveWd = async (id) => { await update(ref(db, `withdrawals/${id}`), { status: "approved" }); };
 
     function renderUsersTable(users) {
       const el = document.getElementById("adminUsersList");
-      if (!users.length) {
-        el.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Belum ada user.</p>`;
-        return;
-      }
+      if (!users.length) { el.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Belum ada user.</p>`; return; }
       el.innerHTML = `
         <table class="w-full text-left border-collapse text-xs">
           <thead>
@@ -862,7 +909,7 @@
                       <button onclick="openEditUserModal('${u.username}')" class="px-2.5 py-1 rounded-lg font-semibold bg-navy-50 text-navy-800 border border-navy-100">Edit</button>
                       ${isUserBanned
                         ? `<button onclick="unbanUser('${u.username}')" class="px-2.5 py-1 rounded-lg font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Buka Ban</button>`
-                        : `<button onclick="banUserWithReason('${u.username}')" class="px-2.5 py-1 rounded-lg font-semibold bg-amber-50 text-amber-800 border border-amber-200">Ban</button>`}
+                        : `<button onclick="openBanModal('${u.username}')" class="px-2.5 py-1 rounded-lg font-semibold bg-amber-50 text-amber-800 border border-amber-200">Ban</button>`}
                       <button onclick="deleteUserAccount('${u.username}')" class="px-2.5 py-1 rounded-lg font-semibold bg-red-50 text-red-700 border border-red-200">Hapus</button>
                     </div>
                   </td>
@@ -875,38 +922,49 @@
     }
 
     window.openEditUserModal = (username) => {
-      const u = usersCache[username];
-      if (!u) return;
+      const u = usersCache[username]; if (!u) return;
       document.getElementById("editUserUsername").value = username;
       document.getElementById("editUserNewPassword").value = "";
       document.getElementById("editUserBalance").value = Number(u.balance || 0);
       document.getElementById("editUserModal").classList.remove("hidden");
     };
-
-    window.closeEditUserModal = () => {
-      document.getElementById("editUserModal").classList.add("hidden");
-    };
+    window.closeEditUserModal = () => document.getElementById("editUserModal").classList.add("hidden");
 
     window.saveEditedUser = async () => {
       const username = document.getElementById("editUserUsername").value;
       const newPass = document.getElementById("editUserNewPassword").value.trim();
       const newBalance = Math.max(0, Number(document.getElementById("editUserBalance").value || 0));
-
       const payload = { balance: newBalance };
       if (newPass) {
         if (newPass.length < 4) return alert("Password baru minimal 4 karakter.");
         payload.password = newPass;
       }
-
       await update(ref(db, `users/${username}`), payload);
       closeEditUserModal();
       alert(`Data user @${username} berhasil diperbarui!`);
     };
 
-    window.banUserWithReason = async (username) => {
-      const reason = prompt(`Masukkan alasan ban untuk @${username}:`);
-      if (!reason || !reason.trim()) return alert("Alasan ban wajib diisi.");
-      await update(ref(db, `users/${username}`), { banned: true, banReason: reason.trim() });
+    window.openBanModal = (username) => {
+      document.getElementById("banUsernameHidden").value = username;
+      document.getElementById("banUserSubtitle").textContent = `Ban akun @${username}. Pilih alasan atau tulis manual.`;
+      document.getElementById("banReasonInput").value = "";
+      document.getElementById("banQuickSelect").value = "";
+      document.getElementById("banUserModal").classList.remove("hidden");
+    };
+    window.closeBanModal = () => document.getElementById("banUserModal").classList.add("hidden");
+
+    window.applyQuickBanReason = () => {
+      const val = document.getElementById("banQuickSelect").value;
+      if (val) document.getElementById("banReasonInput").value = val;
+    };
+
+    window.submitBanUser = async () => {
+      const username = document.getElementById("banUsernameHidden").value;
+      const reason = document.getElementById("banReasonInput").value.trim();
+      if (!reason) return alert("Alasan ban wajib diisi.");
+      await update(ref(db, `users/${username}`), { banned: true, banReason: reason });
+      closeBanModal();
+      alert(`User @${username} telah dibanned.`);
     };
 
     window.unbanUser = async (username) => {
@@ -918,13 +976,11 @@
       await remove(ref(db, `users/${username}`));
     };
 
+    // ===== CHAT =====
     function renderChatUsers() {
       const usernames = Object.keys(chatsCache);
       const listEl = document.getElementById("adminChatUserList");
-      if (!usernames.length) {
-        listEl.innerHTML = `<p class="text-xs text-slate-400 p-2">Belum ada chat masuk.</p>`;
-        return;
-      }
+      if (!usernames.length) { listEl.innerHTML = `<p class="text-xs text-slate-400 p-2">Belum ada chat masuk.</p>`; return; }
       listEl.innerHTML = usernames.map((u) => `
         <button onclick="selectAdminChat('${u}')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition ${selectedChatUser === u ? "bg-navy-800 text-white" : "hover:bg-slate-100 text-slate-800"}">
           @${escapeHtml(u)}
@@ -942,10 +998,7 @@
     function renderChatMessages(username) {
       const box = document.getElementById("adminChatMessages");
       const raw = chatsCache[username];
-      if (!raw) {
-        box.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Belum ada pesan.</p>`;
-        return;
-      }
+      if (!raw) { box.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Belum ada pesan.</p>`; return; }
       const msgs = Object.values(raw).sort((a, b) => a.timestamp - b.timestamp);
       box.innerHTML = msgs.map((m) => {
         const isAdmin = m.sender === "admin";
@@ -968,9 +1021,52 @@
       await push(ref(db, `chats/${selectedChatUser}`), { sender: "admin", text, timestamp: Date.now() });
     };
 
-    if (sessionStorage.getItem("wssel_admin_auth") === "1") {
-      showAdminDashboard();
+    // ===== APPEALS =====
+    function renderAppeals() {
+      const list = Object.entries(appealsCache).map(([id, v]) => ({ id, ...v }))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const el = document.getElementById("adminAppealsList");
+      if (!list.length) { el.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">Belum ada permohonan banding.</p>`; return; }
+      el.innerHTML = list.map((a) => {
+        const statusBadge = a.status === "approved"
+          ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Disetujui</span>`
+          : a.status === "rejected"
+          ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200">Ditolak</span>`
+          : `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Pending</span>`;
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-extrabold text-sm text-slate-900">@${escapeHtml(a.username)}</span>
+                ${statusBadge}
+              </div>
+              <p class="text-xs text-slate-600 mt-1 max-w-xl">"${escapeHtml(a.reason)}"</p>
+            </div>
+            ${a.status === "pending" ? `
+              <div class="flex gap-2">
+                <button onclick="approveAppeal('${a.id}')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">Setujui & Buka Ban</button>
+                <button onclick="rejectAppeal('${a.id}')" class="px-3.5 py-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold rounded-xl">Tolak</button>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
     }
+
+    window.approveAppeal = async (id) => {
+      const a = appealsCache[id];
+      if (!a || a.status !== "pending") return;
+      await update(ref(db, `users/${a.username}`), { banned: false, banReason: "" });
+      await update(ref(db, `appeals/${id}`), { status: "approved" });
+    };
+
+    window.rejectAppeal = async (id) => {
+      const a = appealsCache[id];
+      if (!a || a.status !== "pending") return;
+      await update(ref(db, `appeals/${id}`), { status: "rejected" });
+    };
+
+    if (sessionStorage.getItem("wssel_admin_auth") === "1") showAdminDashboard();
   </script>
 </body>
 </html>
