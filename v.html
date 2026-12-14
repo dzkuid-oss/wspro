@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Live Studio & Multi-Deploy Viewer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e32',
+                            950: '#0a0f1d',
+                        }
+                    },
+                    keyframes: {
+                        fadeSlideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(18px) scale(0.985)' },
+                            '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+                        },
+                        fadeSlideDown: {
+                            '0%': { opacity: '0', transform: 'translateY(-14px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        popIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.92)' },
+                            '100%': { opacity: '1', transform: 'scale(1)' },
+                        }
+                    },
+                    animation: {
+                        'stagger-1': 'fadeSlideDown 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'stagger-2': 'fadeSlideDown 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards',
+                        'stagger-3': 'fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.16s forwards',
+                        'stagger-4': 'fadeSlideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.26s forwards',
+                        'card-enter': 'fadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'pop-in': 'popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col overflow-x-hidden selection:bg-indigo-500 selection:text-white">
+
+    <!-- Navbar / Header Utama (Muncul Pertama) -->
+    <header class="opacity-0 animate-stagger-1 bg-slate-900/95 backdrop-blur-md border-b border-slate-800/80 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30 shadow-sm">
+        <!-- Brand & Logo -->
+        <div class="flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/25 transition-transform duration-300 hover:scale-105">
+                <i data-lucide="code-2" class="w-5 h-5 text-white"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-base sm:text-lg tracking-tight text-white leading-tight">HTML Live Studio</h1>
+                <p class="text-xs text-slate-400 hidden sm:block">Multi-Project Editor & Instant Deploy Viewer</p>
+            </div>
+        </div>
+
+        <!-- Kontrol Aksi Utama -->
+        <div class="flex items-center gap-2.5 flex-wrap">
+            <!-- Tombol Upload File HTML -->
+            <label for="file-upload" class="cursor-pointer bg-slate-800/90 hover:bg-slate-700/90 text-slate-200 border border-slate-700/80 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-2 transition-all duration-200 hover:-translate-y-0.5 active:scale-95">
+                <i data-lucide="upload" class="w-4 h-4 text-indigo-400"></i>
+                <span>Pilih File HTML</span>
+            </label>
+            <input id="file-upload" type="file" accept=".html,.htm,.txt" multiple class="hidden" />
+
+            <!-- Tombol Tempel Cepat (Paste) -->
+            <button id="btn-paste" class="bg-slate-800/90 hover:bg-slate-700/90 text-slate-200 border border-slate-700/80 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-2 transition-all duration-200 hover:-translate-y-0.5 active:scale-95" title="Tempel kode HTML baru">
+                <i data-lucide="clipboard-paste" class="w-4 h-4 text-emerald-400"></i>
+                <span class="hidden md:inline">Tempel HTML</span>
+            </button>
+
+            <!-- Tombol Download HTML Aktif -->
+            <button id="btn-download" class="bg-slate-800/90 hover:bg-slate-700/90 text-slate-200 border border-slate-700/80 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-2 transition-all duration-200 hover:-translate-y-0.5 active:scale-95" title="Unduh file HTML ini">
+                <i data-lucide="download" class="w-4 h-4 text-sky-400"></i>
+                <span class="hidden lg:inline">Unduh</span>
+            </button>
+
+            <!-- Tombol Deploy / Live View Penuh -->
+            <button id="btn-deploy" class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-lg shadow-indigo-600/25 transition-all duration-200 hover:-translate-y-0.5 active:scale-95">
+                <i data-lucide="rocket" class="w-4 h-4"></i>
+                <span>Deploy / Live View</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Bar Manajemen Multi-Tab HTML (Muncul Kedua) -->
+    <div class="opacity-0 animate-stagger-2 bg-slate-900/70 backdrop-blur-sm border-b border-slate-800/80 px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 overflow-x-auto">
+        <div id="tabs-container" class="flex items-center gap-2 flex-nowrap">
+            <!-- Tab proyek akan di-render di sini via JavaScript -->
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+            <!-- Tombol Tambah Tab Proyek Baru -->
+            <button id="btn-add-tab" class="bg-slate-800/90 hover:bg-slate-700 text-slate-200 hover:text-white px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 border border-slate-700/80 transition-all duration-200 active:scale-95">
+                <i data-lucide="plus" class="w-3.5 h-3.5 text-indigo-400"></i>
+                <span>HTML Baru</span>
+            </button>
+            
+            <!-- Toggle Multi-View Grid (Lihat Semua Preview Sekaligus) -->
+            <button id="btn-multi-grid" class="bg-slate-800/90 hover:bg-slate-700 text-slate-200 hover:text-white px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 border border-slate-700/80 transition-all duration-200 active:scale-95" title="Tampilkan semua proyek HTML berdampingan">
+                <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-amber-400"></i>
+                <span class="hidden sm:inline">Multi-View</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Area Kerja Utama (Single Workspace: Editor di Atas, Preview di Bawah) -->
+    <main id="single-workspace" class="flex-1 flex flex-col p-4 sm:p-6 gap-5 max-w-7xl w-full mx-auto">
+        
+        <!-- Bagian Atas: Editor Kode HTML (Muncul Ketiga) -->
+        <section class="opacity-0 animate-stagger-3 flex flex-col bg-slate-900/90 border border-slate-800/90 rounded-2xl overflow-hidden shadow-2xl shadow-black/40 transition-all duration-300 hover:border-slate-700/80">
+            <!-- Toolbar Editor -->
+            <div class="bg-slate-850/90 px-4 sm:px-5 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5">
+                    <span class="flex gap-1.5">
+                        <span class="w-3 h-3 rounded-full bg-rose-500/85"></span>
+                        <span class="w-3 h-3 rounded-full bg-amber-500/85"></span>
+                        <span class="w-3 h-3 rounded-full bg-emerald-500/85"></span>
+                    </span>
+                    <input id="project-title-input" type="text" value="index.html" class="ml-2 bg-slate-950/80 text-slate-200 text-xs sm:text-sm font-mono px-3 py-1.5 rounded-xl border border-slate-700/80 focus:outline-none focus:border-indigo-500 transition-colors w-36 sm:w-52" title="Ubah nama file HTML" />
+                    <span id="char-count" class="text-xs text-slate-500 hidden sm:inline font-mono">0 karakter</span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <!-- Auto-Run Toggle -->
+                    <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none bg-slate-950/70 px-3 py-1.5 rounded-xl border border-slate-800 hover:border-slate-700 transition-colors">
+                        <input id="auto-run-checkbox" type="checkbox" checked class="accent-indigo-500 rounded cursor-pointer">
+                        <span>Auto-Preview</span>
+                    </label>
+
+                    <!-- Tombol Jalankan Manual -->
+                    <button id="btn-run-code" class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 px-3.5 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 transition-all duration-200 active:scale-95">
+                        <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                        <span>Render</span>
+                    </button>
+
+                    <!-- Tombol Bersihkan Editor -->
+                    <button id="btn-clear-code" class="bg-rose-600/15 hover:bg-rose-600/25 text-rose-400 border border-rose-500/25 px-2.5 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1 transition-all duration-200 active:scale-95" title="Kosongkan kode">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Textarea Kode HTML -->
+            <div class="relative w-full">
+                <textarea id="html-editor" spellcheck="false" placeholder="Tempel (paste) kode HTML lengkap Anda di sini, atau klik 'Pilih File HTML' di atas..." class="w-full h-64 sm:h-72 bg-slate-950/95 text-emerald-300 font-mono text-xs sm:text-sm p-4 sm:p-5 focus:outline-none resize-y leading-relaxed transition-opacity duration-200"></textarea>
+            </div>
+        </section>
+
+        <!-- Bagian Bawah: Live Web View / Hasil Render (Muncul Keempat) -->
+        <section class="opacity-0 animate-stagger-4 flex-1 flex flex-col bg-slate-900/90 border border-slate-800/90 rounded-2xl overflow-hidden shadow-2xl shadow-black/40 min-h-[440px] transition-all duration-300 hover:border-slate-700/80">
+            <!-- Toolbar Browser Preview -->
+            <div class="bg-slate-850/90 px-4 sm:px-5 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5">
+                    <div class="flex items-center gap-2 text-indigo-400">
+                        <i data-lucide="globe" class="w-4 h-4"></i>
+                        <span class="text-xs sm:text-sm font-semibold text-slate-200">Live Web Preview</span>
+                    </div>
+                    <!-- Fake URL Bar seperti hasil deploy -->
+                    <div class="hidden md:flex items-center gap-2 bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-1 text-xs text-slate-400 font-mono">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span id="preview-url-label">https://live-preview.local/index.html</span>
+                    </div>
+                </div>
+
+                <!-- Kontrol Ukuran Layar (Responsive Tester) & Deploy -->
+                <div class="flex items-center gap-2">
+                    <div class="bg-slate-950/90 p-1 rounded-xl border border-slate-800 flex items-center gap-1">
+                        <button data-viewport="100%" class="viewport-btn active bg-indigo-600 text-white px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1 transition-all duration-200" title="Tampilan Desktop Penuh">
+                            <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">Desktop</span>
+                        </button>
+                        <button data-viewport="768px" class="viewport-btn text-slate-400 hover:text-white px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1 transition-all duration-200" title="Tampilan Tablet">
+                            <i data-lucide="tablet" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">Tablet</span>
+                        </button>
+                        <button data-viewport="375px" class="viewport-btn text-slate-400 hover:text-white px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1 transition-all duration-200" title="Tampilan HP / Mobile">
+                            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">Mobile</span>
+                        </button>
+                    </div>
+
+                    <button id="btn-refresh-preview" class="bg-slate-800 hover:bg-slate-700 text-slate-300 p-2 rounded-xl border border-slate-700/80 transition-all duration-200 active:scale-95" title="Muat ulang preview">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    </button>
+
+                    <button id="btn-deploy-bottom" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-indigo-600/20 transition-all duration-200 hover:-translate-y-0.5 active:scale-95">
+                        <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                        <span>Buka Penuh</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Container Iframe Web Hasil -->
+            <div class="flex-1 bg-slate-950/70 p-3 sm:p-5 flex justify-center items-stretch overflow-auto">
+                <div id="iframe-wrapper" class="w-full transition-all duration-500 ease-out bg-white rounded-xl overflow-hidden shadow-2xl border border-slate-700/50 flex flex-col min-h-[380px]">
+                    <iframe id="preview-iframe" class="w-full h-full flex-1 border-0 bg-white transition-opacity duration-300" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-same-origin"></iframe>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Mode Multi-View Grid (Menampilkan Semua Proyek HTML Sekaligus) -->
+    <section id="multi-grid-workspace" class="hidden flex-1 flex-col p-4 sm:p-6 gap-5 max-w-7xl w-full mx-auto">
+        <div class="opacity-0 animate-card-enter flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 p-4 sm:p-5 rounded-2xl shadow-lg">
+            <div>
+                <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="layout-grid" class="w-5 h-5 text-amber-400"></i>
+                    <span>Multi-View Dashboard (Semua Proyek HTML)</span>
+                </h2>
+                <p class="text-xs text-slate-400 mt-0.5">Bandingkan dan berinteraksi dengan beberapa halaman HTML Anda secara bersamaan.</p>
+            </div>
+            <button id="btn-close-multi-grid" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-2 shadow-md shadow-indigo-600/20 transition-all duration-200 hover:-translate-y-0.5 active:scale-95">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span>Kembali ke Editor</span>
+            </button>
+        </div>
+
+        <div id="multi-grid-container" class="grid grid-cols-1 lg:grid-cols-2 gap-5 flex-1">
+            <!-- Kartu-kartu Live View untuk setiap proyek HTML akan di-render di sini -->
+        </div>
+    </section>
+
+    <!-- Modal Deploy / Live View Layar Penuh (Seperti Website Ter-deploy) -->
+    <div id="deploy-modal" class="fixed inset-0 w-screen h-screen z-[999] bg-slate-950 hidden flex-col animate-pop-in">
+        <!-- Floating Pill di Paling Atas Tengah (Selalu Terlihat & Keren Seperti Dynamic Island) -->
+        <div id="floating-exit-controls" class="fixed top-3 left-1/2 -translate-x-1/2 z-[1000] flex items-center gap-1.5 bg-slate-900/95 hover:bg-slate-900 backdrop-blur-xl border border-white/20 px-3 py-1.5 rounded-full shadow-2xl shadow-black/80 transition-all duration-300">
+            <span class="flex items-center gap-1.5 text-[11px] sm:text-xs font-mono text-emerald-400 pl-1 pr-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="deploy-url-text" class="max-w-[120px] sm:max-w-[180px] truncate">index.html</span>
+            </span>
+
+            <button id="btn-open-new-tab" class="bg-white/10 hover:bg-white/20 text-slate-200 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-medium flex items-center gap-1 transition-all" title="Buka di tab browser baru">
+                <i data-lucide="external-link" class="w-3 h-3"></i>
+                <span class="hidden sm:inline">Tab Baru</span>
+            </button>
+
+            <button id="btn-close-deploy" class="bg-rose-600 hover:bg-rose-500 text-white px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold flex items-center gap-1 shadow-lg shadow-rose-600/30 transition-all hover:scale-105 active:scale-95">
+                <i data-lucide="minimize-2" class="w-3.5 h-3.5"></i>
+                <span>Keluar Layar Penuh</span>
+            </button>
+        </div>
+
+        <!-- Iframe Hasil Deploy Fullscreen 100% -->
+        <iframe id="deploy-iframe" class="w-full h-full flex-1 border-0 bg-white" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-same-origin"></iframe>
+    </div>
+
+    <!-- Toast Notification (Pengganti alert) -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- JavaScript Logika Utama -->
+    <script>
+        // Template bawaan untuk demo pertama kali dibuka
+        const DEFAULT_HTML_1 = `<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Landing Page Demo</title>
+    <script src="https://cdn.tailwindcss.com"><\/script>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 via-white to-purple-50 min-h-screen flex items-center justify-center p-6 font-sans">
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-xl p-8 text-center border border-indigo-100">
+        <div class="w-16 h-16 bg-indigo-600 text-white rounded-2xl flex items-center justify-center mx-auto mb-5 text-2xl font-bold shadow-lg shadow-indigo-200">
+            🚀
+        </div>
+        <h1 class="text-2xl font-extrabold text-slate-800 mb-2">Web HTML Siap Diklik!</h1>
+        <p class="text-slate-500 text-sm mb-6 leading-relaxed">
+            Ini adalah hasil render langsung dari kode HTML di atas. Semua tombol, animasi, dan JavaScript berfungsi penuh seperti website yang sudah di-deploy.
+        </p>
+        <div class="flex flex-col gap-3">
+            <button onclick="tambahKlik()" class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-semibold py-3 px-4 rounded-xl transition shadow-md">
+                Klik Saya (<span id="counter">0</span>x)
+            </button>
+            <button onclick="ubahTema()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-2.5 px-4 rounded-xl transition text-sm">
+                Ubah Warna Latar
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let count = 0;
+        function tambahKlik() {
+            count++;
+            document.getElementById('counter').innerText = count;
+        }
+        function ubahTema() {
+            const colors = ['from-indigo-50 to-purple-50', 'from-emerald-50 to-teal-50', 'from-amber-50 to-rose-50'];
+            const random = colors[Math.floor(Math.random() * colors.length)];
+            document.body.className = 'bg-gradient-to-br ' + random + ' min-h-screen flex items-center justify-center p-6 font-sans transition-all duration-500';
+        }
+    <\/script>
+</body>
+</html>`;
+
+        const DEFAULT_HTML_2 = `<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Mini</title>
+    <script src="https://cdn.tailwindcss.com"><\/script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex items-center justify-center p-4">
+    <div class="bg-slate-800 p-6 rounded-2xl shadow-2xl w-72 border border-slate-700">
+        <h2 class="text-xs uppercase tracking-wider text-slate-400 mb-2 font-semibold">Proyek Kedua: Kalkulator</h2>
+        <input id="calc-display" type="text" readonly value="0" class="w-full bg-slate-950 text-right text-2xl font-mono p-3 rounded-xl mb-4 text-emerald-400 border border-slate-700">
+        <div class="grid grid-cols-4 gap-2 text-sm font-bold">
+            <button onclick="press('7')" class="bg-slate-700 hover:bg-slate-600 p-3 rounded-lg">7</button>
+            <button onclick="press('8')" class="bg-slate-700 hover:bg-slate-600 p-3 rounded-lg">8</button>
+            <button onclick="press('9')" class="bg-slate-700 hover:bg-slate-600 p-3 rounded-lg">9</button>
+            <button onclick="press('/')" class="bg-indigo-600 hover:bg-indigo-500 p-3 rounded-lg">÷</button>
+            <button onclick="press('4')" class="bg-slate-700 hover:bg-slate-600 p-3 rounded-lg">4</button>
+            <button onclick="press('5')" class="bg-slate-700 hover:bg-slate-600 p-3 rounded-lg">5</button>
+            <button onclick="press('6')" class="bg-slate-700 hover:bg-slate-600 p-3 rounded-lg">6</button>
+            <button onclick="press('*')" class="bg-indigo-600 hover:bg-indigo-500 p-3 rounded-lg">×</button>
+            <button onclick="press('1')" class="bg-slate-700 hover:bg-slate-600 p-3 rounded-lg">1</button>
+            <button onclick="press('2')" class="bg-slate-700 hover:bg-slate-600 p-3 rounded-lg">2</button>
+            <button onclick="press('3')" class="bg-slate-700 hover:bg-slate-600 p-3 rounded-lg">3</button>
+            <button onclick="press('-')" class="bg-indigo-600 hover:bg-indigo-500 p-3 rounded-lg">-</button>
+            <button onclick="clearCalc()" class="bg-rose-600 hover:bg-rose-500 p-3 rounded-lg">C</button>
+            <button onclick="press('0')" class="bg-slate-700 hover:bg-slate-600 p-3 rounded-lg">0</button>
+            <button onclick="calculate()" class="bg-emerald-600 hover:bg-emerald-500 p-3 rounded-lg">=</button>
+            <button onclick="press('+')" class="bg-indigo-600 hover:bg-indigo-500 p-3 rounded-lg">+</button>
+        </div>
+    </div>
+    <script>
+        let expr = '';
+        const disp = document.getElementById('calc-display');
+        function press(val) {
+            expr += val;
+            disp.value = expr;
+        }
+        function clearCalc() {
+            expr = '';
+            disp.value = '0';
+        }
+        function calculate() {
+            try {
+                expr = String(eval(expr));
+                disp.value = expr;
+            } catch {
+                disp.value = 'Error';
+                expr = '';
+            }
+        }
+    <\/script>
+</body>
+</html>`;
+
+        // State Aplikasi
+        let projects = [];
+        let activeProjectId = null;
+        let isMultiGridMode = false;
+
+        // Referensi Elemen DOM
+        const htmlEditor = document.getElementById('html-editor');
+        const previewIframe = document.getElementById('preview-iframe');
+        const iframeWrapper = document.getElementById('iframe-wrapper');
+        const tabsContainer = document.getElementById('tabs-container');
+        const projectTitleInput = document.getElementById('project-title-input');
+        const previewUrlLabel = document.getElementById('preview-url-label');
+        const charCount = document.getElementById('char-count');
+        const autoRunCheckbox = document.getElementById('auto-run-checkbox');
+        const fileUpload = document.getElementById('file-upload');
+        
+        // Workspace & Modal
+        const singleWorkspace = document.getElementById('single-workspace');
+        const multiGridWorkspace = document.getElementById('multi-grid-workspace');
+        const multiGridContainer = document.getElementById('multi-grid-container');
+        const deployModal = document.getElementById('deploy-modal');
+        const deployIframe = document.getElementById('deploy-iframe');
+        const deployUrlText = document.getElementById('deploy-url-text');
+
+        // Fungsi Notifikasi Toast
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white border-emerald-400',
+                error: 'bg-rose-600 text-white border-rose-400',
+                info: 'bg-slate-800 text-slate-100 border-slate-600'
+            };
+            toast.className = `${colors[type] || colors.info} border px-4 py-2.5 rounded-xl shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2 transition-all duration-300 translate-y-2 opacity-0`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        // Inisialisasi Data dari LocalStorage atau Default
+        function initApp() {
+            try {
+                const saved = localStorage.getItem('html_live_studio_projects');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        projects = parsed;
+                    }
+                }
+            } catch (e) {
+                console.warn('Gagal memuat localStorage:', e);
+            }
+
+            if (projects.length === 0) {
+                projects = [
+                    { id: 'proj-' + Date.now(), name: 'index.html', code: DEFAULT_HTML_1 },
+                    { id: 'proj-' + (Date.now() + 1), name: 'kalkulator.html', code: DEFAULT_HTML_2 }
+                ];
+            }
+
+            activeProjectId = projects[0].id;
+            renderTabs();
+            loadActiveProjectToEditor();
+            lucide.createIcons();
+        }
+
+        // Simpan ke LocalStorage
+        function saveToStorage() {
+            try {
+                localStorage.setItem('html_live_studio_projects', JSON.stringify(projects));
+            } catch (e) {
+                console.warn('Storage penuh atau diblokir:', e);
+            }
+        }
+
+        // Dapatkan objek proyek yang sedang aktif
+        function getActiveProject() {
+            return projects.find(p => p.id === activeProjectId) || projects[0];
+        }
+
+        // Render Tab Proyek di Bar Atas (Dengan animasi masuk berurutan 1 per 1)
+        function renderTabs() {
+            tabsContainer.innerHTML = '';
+            projects.forEach((proj, idx) => {
+                const isActive = proj.id === activeProjectId && !isMultiGridMode;
+                const tabEl = document.createElement('div');
+                tabEl.style.animationDelay = `${idx * 55}ms`;
+                tabEl.className = `opacity-0 animate-pop-in group flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-medium cursor-pointer border transition-all duration-200 select-none shrink-0 ${
+                    isActive 
+                    ? 'bg-indigo-600/20 border-indigo-500/50 text-indigo-300 shadow-sm shadow-indigo-500/10' 
+                    : 'bg-slate-800/70 border-slate-700/60 text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                }`;
+
+                tabEl.innerHTML = `
+                    <i data-lucide="file-code" class="w-3.5 h-3.5 ${isActive ? 'text-indigo-400' : 'text-slate-500'}"></i>
+                    <span class="max-w-[120px] truncate">${escapeHtml(proj.name)}</span>
+                    ${projects.length > 1 ? `
+                        <button data-close-id="${proj.id}" class="ml-1 p-0.5 rounded-md hover:bg-rose-500/20 hover:text-rose-400 text-slate-500 transition-colors" title="Tutup tab">
+                            <i data-lucide="x" class="w-3 h-3"></i>
+                        </button>
+                    ` : ''}
+                `;
+
+                // Klik tab untuk beralih proyek
+                tabEl.addEventListener('click', (e) => {
+                    const closeBtn = e.target.closest('[data-close-id]');
+                    if (closeBtn) {
+                        e.stopPropagation();
+                        deleteProject(closeBtn.getAttribute('data-close-id'));
+                        return;
+                    }
+                    if (isMultiGridMode) toggleMultiGrid(false);
+                    switchProject(proj.id);
+                });
+
+                tabsContainer.appendChild(tabEl);
+            });
+            lucide.createIcons();
+        }
+
+        // Muat kode proyek aktif ke Editor & Preview
+        function loadActiveProjectToEditor() {
+            const proj = getActiveProject();
+            if (!proj) return;
+            htmlEditor.value = proj.code;
+            projectTitleInput.value = proj.name;
+            previewUrlLabel.textContent = `https://live-preview.local/${proj.name}`;
+            updateCharCount();
+            renderPreview();
+        }
+
+        // Berpindah ke proyek HTML lain dengan transisi halus
+        function switchProject(id) {
+            activeProjectId = id;
+            const proj = getActiveProject();
+            if (!proj) return;
+
+            htmlEditor.style.opacity = '0.4';
+            previewIframe.style.opacity = '0.3';
+
+            setTimeout(() => {
+                htmlEditor.value = proj.code;
+                projectTitleInput.value = proj.name;
+                previewUrlLabel.textContent = `https://live-preview.local/${proj.name}`;
+                updateCharCount();
+                renderPreview();
+                htmlEditor.style.opacity = '1';
+                previewIframe.style.opacity = '1';
+            }, 120);
+
+            renderTabs();
+            saveToStorage();
+        }
+
+        // Tambah Tab Proyek HTML Baru
+        function addNewProject(name = null, code = '') {
+            const index = projects.length + 1;
+            const newProj = {
+                id: 'proj-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4),
+                name: name || `halaman-${index}.html`,
+                code: code || `<!DOCTYPE html>\n<html lang="id">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>Halaman ${index}</title>\n  <script src="https://cdn.tailwindcss.com"><\/script>\n</head>\n<body class="p-8 bg-slate-50 text-slate-800 font-sans">\n  <h1 class="text-2xl font-bold text-indigo-600">Halaman HTML #${index}</h1>\n  <p class="mt-2 text-slate-600">Silakan tempel kode HTML Anda di editor atas.</p>\n</body>\n</html>`
+            };
+            projects.push(newProj);
+            if (isMultiGridMode) {
+                renderMultiGrid();
+            } else {
+                switchProject(newProj.id);
+            }
+            renderTabs();
+            saveToStorage();
+            showToast(`Tab "${newProj.name}" ditambahkan`, 'success');
+        }
+
+        // Hapus Tab Proyek
+        function deleteProject(id) {
+            if (projects.length <= 1) {
+                showToast('Minimal harus ada 1 tab HTML', 'error');
+                return;
+            }
+            const idx = projects.findIndex(p => p.id === id);
+            projects = projects.filter(p => p.id !== id);
+            if (activeProjectId === id) {
+                const nextProj = projects[Math.max(0, idx - 1)];
+                activeProjectId = nextProj.id;
+                loadActiveProjectToEditor();
+            }
+            renderTabs();
+            if (isMultiGridMode) renderMultiGrid();
+            saveToStorage();
+            showToast('Tab ditutup', 'info');
+        }
+
+        // Render HTML ke Iframe Preview Bawah
+        function renderPreview() {
+            const proj = getActiveProject();
+            if (!proj) return;
+            previewIframe.srcdoc = proj.code;
+        }
+
+        // Update Penghitung Karakter
+        function updateCharCount() {
+            const len = htmlEditor.value.length;
+            charCount.textContent = `${len.toLocaleString('id-ID')} karakter`;
+        }
+
+        // Escape HTML untuk nama file di UI
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, function(m) {
+                return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+            });
+        }
+
+        // Event Listener: Ketik / Tempel di Editor
+        let debounceTimer;
+        htmlEditor.addEventListener('input', () => {
+            const proj = getActiveProject();
+            if (!proj) return;
+            proj.code = htmlEditor.value;
+            updateCharCount();
+            saveToStorage();
+
+            if (autoRunCheckbox.checked) {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => {
+                    renderPreview();
+                }, 300);
+            }
+        });
+
+        // Event Listener: Ubah Nama File HTML
+        projectTitleInput.addEventListener('input', () => {
+            const proj = getActiveProject();
+            if (!proj) return;
+            proj.name = projectTitleInput.value.trim() || 'untitled.html';
+            previewUrlLabel.textContent = `https://live-preview.local/${proj.name}`;
+            renderTabs();
+            saveToStorage();
+        });
+
+        // Event Listener: Upload Beberapa File HTML dari Perangkat
+        fileUpload.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            if (files.length === 0) return;
+
+            files.forEach((file, i) => {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const content = event.target.result;
+                    addNewProject(file.name, content);
+                };
+                reader.readAsText(file);
+            });
+
+            fileUpload.value = '';
+        });
+
+        // Event Listener: Tombol Tempel Cepat (Paste)
+        document.getElementById('btn-paste').addEventListener('click', async () => {
+            try {
+                const text = await navigator.clipboard.readText();
+                if (text) {
+                    htmlEditor.value = text;
+                    const proj = getActiveProject();
+                    proj.code = text;
+                    updateCharCount();
+                    renderPreview();
+                    saveToStorage();
+                    showToast('Kode HTML berhasil ditempel dari clipboard!', 'success');
+                } else {
+                    showToast('Clipboard kosong, silakan tekan Ctrl+V di dalam kotak editor.', 'info');
+                    htmlEditor.focus();
+                }
+            } catch (err) {
+                htmlEditor.focus();
+                showToast('Klik di dalam kotak editor lalu tekan Ctrl+V / Tempel.', 'info');
+            }
+        });
+
+        // Event Listener: Tombol Unduh File HTML
+        document.getElementById('btn-download').addEventListener('click', () => {
+            const proj = getActiveProject();
+            if (!proj) return;
+            const blob = new Blob([proj.code], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = proj.name.endsWith('.html') ? proj.name : `${proj.name}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`Mengunduh ${a.download}...`, 'success');
+        });
+
+        // Event Listener: Tombol Render Manual, Clear, Refresh, Tambah Tab
+        document.getElementById('btn-run-code').addEventListener('click', () => {
+            renderPreview();
+            showToast('Preview diperbarui', 'success');
+        });
+
+        document.getElementById('btn-clear-code').addEventListener('click', () => {
+            htmlEditor.value = '';
+            const proj = getActiveProject();
+            if (proj) proj.code = '';
+            updateCharCount();
+            renderPreview();
+            saveToStorage();
+            htmlEditor.focus();
+            showToast('Editor dikosongkan', 'info');
+        });
+
+        document.getElementById('btn-refresh-preview').addEventListener('click', () => {
+            renderPreview();
+            showToast('Halaman dimuat ulang', 'info');
+        });
+
+        document.getElementById('btn-add-tab').addEventListener('click', () => {
+            addNewProject();
+        });
+
+        // Event Listener: Responsive Viewport Switcher (Desktop / Tablet / Mobile)
+        document.querySelectorAll('.viewport-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.viewport-btn').forEach(b => {
+                    b.classList.remove('active', 'bg-indigo-600', 'text-white');
+                    b.classList.add('text-slate-400');
+                });
+                btn.classList.add('active', 'bg-indigo-600', 'text-white');
+                btn.classList.remove('text-slate-400');
+
+                const width = btn.getAttribute('data-viewport');
+                iframeWrapper.style.width = width;
+            });
+        });
+
+        // Toggle Mode Multi-View Grid (Semua HTML tampil sekaligus)
+        function toggleMultiGrid(forceState = null) {
+            isMultiGridMode = forceState !== null ? forceState : !isMultiGridMode;
+            const btnMulti = document.getElementById('btn-multi-grid');
+
+            if (isMultiGridMode) {
+                singleWorkspace.classList.add('hidden');
+                multiGridWorkspace.classList.remove('hidden');
+                multiGridWorkspace.classList.add('flex');
+                btnMulti.classList.add('bg-amber-600/20', 'border-amber-500/50', 'text-amber-300');
+                renderMultiGrid();
+            } else {
+                multiGridWorkspace.classList.add('hidden');
+                multiGridWorkspace.classList.remove('flex');
+                singleWorkspace.classList.remove('hidden');
+                btnMulti.classList.remove('bg-amber-600/20', 'border-amber-500/50', 'text-amber-300');
+                loadActiveProjectToEditor();
+            }
+            renderTabs();
+        }
+
+        // Render semua proyek ke dalam grid Multi-View (Muncul 1 per 1 berurutan!)
+        function renderMultiGrid() {
+            multiGridContainer.innerHTML = '';
+            projects.forEach((proj, idx) => {
+                const card = document.createElement('div');
+                card.style.animationDelay = `${(idx + 1) * 110}ms`;
+                card.className = 'opacity-0 animate-card-enter bg-slate-900/95 border border-slate-800 hover:border-slate-700 rounded-2xl overflow-hidden flex flex-col shadow-xl min-h-[390px] transition-colors duration-300';
+                card.innerHTML = `
+                    <div class="bg-slate-850/90 px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 truncate">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                            <span class="font-mono text-xs sm:text-sm font-semibold text-slate-200 truncate">${escapeHtml(proj.name)}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button data-edit-id="${proj.id}" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1 rounded-xl text-xs font-medium flex items-center gap-1 border border-slate-700 transition-all active:scale-95">
+                                <i data-lucide="edit-3" class="w-3 h-3"></i>
+                                <span>Edit</span>
+                            </button>
+                            <button data-deploy-id="${proj.id}" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded-xl text-xs font-semibold flex items-center gap-1 shadow-sm transition-all active:scale-95">
+                                <i data-lucide="rocket" class="w-3 h-3"></i>
+                                <span>Deploy</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex-1 bg-white">
+                        <iframe class="w-full h-full min-h-[330px] border-0" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-same-origin"></iframe>
+                    </div>
+                `;
+
+                const iframe = card.querySelector('iframe');
+                iframe.srcdoc = proj.code;
+
+                card.querySelector('[data-edit-id]').addEventListener('click', () => {
+                    activeProjectId = proj.id;
+                    toggleMultiGrid(false);
+                });
+
+                card.querySelector('[data-deploy-id]').addEventListener('click', () => {
+                    openDeployView(proj);
+                });
+
+                multiGridContainer.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        document.getElementById('btn-multi-grid').addEventListener('click', () => toggleMultiGrid());
+        document.getElementById('btn-close-multi-grid').addEventListener('click', () => toggleMultiGrid(false));
+
+        // Fitur Deploy / Live View Fullscreen (Layaknya Web Online)
+        function openDeployView(projectObj = null) {
+            const proj = projectObj || getActiveProject();
+            if (!proj) return;
+
+            deployUrlText.textContent = proj.name;
+            deployIframe.srcdoc = proj.code;
+            deployModal.classList.remove('hidden');
+            deployModal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        // Fungsi Keluar dari Mode Layar Penuh
+        function closeDeployView() {
+            deployModal.classList.add('hidden');
+            deployModal.classList.remove('flex');
+            deployIframe.srcdoc = '';
+            document.body.style.overflow = '';
+            showToast('Keluar dari tampilan layar penuh', 'info');
+        }
+
+        document.getElementById('btn-deploy').addEventListener('click', () => openDeployView());
+        document.getElementById('btn-deploy-bottom').addEventListener('click', () => openDeployView());
+        document.getElementById('btn-close-deploy').addEventListener('click', closeDeployView);
+
+        // Tekan tombol ESC untuk keluar dari layar penuh
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !deployModal.classList.contains('hidden')) {
+                closeDeployView();
+            }
+        });
+
+        // Buka di Tab Browser Baru (Blob URL)
+        document.getElementById('btn-open-new-tab').addEventListener('click', () => {
+            const proj = getActiveProject();
+            if (!proj) return;
+            const blob = new Blob([proj.code], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            window.open(url, '_blank');
+        });
+
+        // Jalankan Aplikasi saat DOM siap
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
