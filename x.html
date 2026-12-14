@@ -53,6 +53,10 @@
       .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 35; }
       .sidebar-open .sidebar-overlay { display: block; }
     }
+    /* Username merah untuk chat belum dibalas */
+    .chat-user-unread { color: #DC2626 !important; }
+    .chat-user-unread:hover { color: #B91C1C !important; }
+    .chat-user-selected.chat-user-unread { color: #FEE2E2 !important; }
   </style>
 </head>
 <body class="min-h-screen bg-slate-50">
@@ -85,8 +89,6 @@
 
   <!-- ADMIN SHELL -->
   <div id="adminDashboard" class="hidden min-h-screen">
-
-    <!-- OVERLAY mobile -->
     <div id="sidebarOverlay" class="sidebar-overlay" onclick="closeMobileSidebar()"></div>
 
     <!-- SIDEBAR -->
@@ -150,7 +152,7 @@
       </div>
     </aside>
 
-    <!-- MAIN CONTENT -->
+    <!-- MAIN -->
     <div id="mainWrap" class="ml-60 min-w-0">
       <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -543,6 +545,8 @@
 
     const TG_BOT_TOKEN = "9274521832:AAGQXS3C8-93RwSRsZoIHa5y-0jTppnWrBs";
     const REF_SELL_BONUS_DEFAULT = 500;
+    const AUTO_REPLY_TEXT = "Admin akan membalas secepat waktu";
+    const AUTO_REPLY_TTL = 60000; // 1 menit
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
@@ -585,18 +589,14 @@
     // ===== SIDEBAR TOGGLE =====
     window.toggleSidebar = () => {
       const isMobile = window.innerWidth <= 768;
-      if (isMobile) {
-        document.body.classList.toggle("sidebar-open");
-      } else {
+      if (isMobile) document.body.classList.toggle("sidebar-open");
+      else {
         sidebarCollapsed = !sidebarCollapsed;
         document.body.classList.toggle("sidebar-collapsed", sidebarCollapsed);
         localStorage.setItem("wssel_admin_sidebar", sidebarCollapsed ? "1" : "0");
       }
     };
-
-    window.closeMobileSidebar = () => {
-      document.body.classList.remove("sidebar-open");
-    };
+    window.closeMobileSidebar = () => document.body.classList.remove("sidebar-open");
 
     // ===== ROUTING =====
     window.goPage = (page) => {
@@ -622,12 +622,13 @@
         });
         localStorage.setItem("wssel_admin_chat_seen", JSON.stringify(lastSeenChatCounts));
         updateBadges();
+        renderChatUsers();
+        if (selectedChatUser) renderChatMessages(selectedChatUser);
       }
       if (page === "orders") renderOrders();
       if (page === "withdrawals") renderWithdrawals();
       if (page === "countries") renderCountries(countriesCache);
       if (page === "users") renderUsersTable(Object.values(usersCache));
-      if (page === "chat") { renderChatUsers(); if (selectedChatUser) renderChatMessages(selectedChatUser); }
       if (page === "appeals") renderAppeals();
 
       location.hash = page;
@@ -641,11 +642,8 @@
       if (u === "admin" && p === "lkw2299") {
         sessionStorage.setItem("wssel_admin_auth", "1");
         showAdminDashboard();
-      } else {
-        document.getElementById("adminLoginError").classList.remove("hidden");
-      }
+      } else document.getElementById("adminLoginError").classList.remove("hidden");
     };
-
     window.logoutAdmin = () => { sessionStorage.removeItem("wssel_admin_auth"); location.reload(); };
 
     window.clearSafeCache = async () => {
@@ -744,9 +742,7 @@
       if (count > 0) {
         el.textContent = count > 99 ? "99+" : count;
         el.classList.remove("hidden");
-      } else {
-        el.classList.add("hidden");
-      }
+      } else el.classList.add("hidden");
     }
 
     function refreshSummaryBoxes() {
@@ -769,8 +765,6 @@
     function showAdminDashboard() {
       document.getElementById("adminLoginScreen").classList.add("hidden");
       document.getElementById("adminDashboard").classList.remove("hidden");
-
-      // Terapkan status sidebar
       if (sidebarCollapsed) document.body.classList.add("sidebar-collapsed");
 
       onValue(ref(db, "settings"), (snap) => {
@@ -806,19 +800,14 @@
 
         const qInput = document.getElementById("quotaTargetInput");
         if (document.activeElement !== qInput) qInput.value = quotaTargetState;
-
         const bulkQ = document.getElementById("bulkQuotaTarget");
         if (document.activeElement !== bulkQ) bulkQ.value = quotaTargetState;
-
         const defInput = document.getElementById("defaultCountryPriceInput");
         if (document.activeElement !== defInput) defInput.value = s.defaultPrice ?? 1300;
-
         const minWdInput = document.getElementById("minWithdrawInput");
         if (document.activeElement !== minWdInput) minWdInput.value = minWithdrawState;
-
         const rsInput = document.getElementById("refBonusSignupInput");
         if (document.activeElement !== rsInput) rsInput.value = refBonusSignupState;
-
         const rjInput = document.getElementById("refBonusSellInput");
         if (document.activeElement !== rjInput) rjInput.value = refBonusSellState;
 
@@ -836,7 +825,6 @@
           const ri = document.getElementById("wdClosedReasonInput");
           if (document.activeElement !== ri) ri.value = withdrawClosedReasonState;
         }
-
         refreshSummaryBoxes();
       });
 
@@ -884,6 +872,7 @@
       const initial = (location.hash || "#dashboard").replace("#", "");
       goPage(PAGE_META[initial] ? initial : "dashboard");
       startTelegramControlPolling();
+      startAutoReplyCleanup();
     }
 
     function refreshOrdersStats() {
@@ -918,6 +907,27 @@
           }
         } catch (_) {}
       }, 3000);
+    }
+
+    // ===== AUTO-HAPUS PESAN AUTO-REPLY SETELAH 1 MENIT =====
+    function startAutoReplyCleanup() {
+      setInterval(async () => {
+        const now = Date.now();
+        const deletions = [];
+        Object.entries(chatsCache).forEach(([username, msgs]) => {
+          if (!msgs) return;
+          Object.entries(msgs).forEach(([msgId, m]) => {
+            if (m && m.text === AUTO_REPLY_TEXT && m.timestamp && (now - Number(m.timestamp)) > AUTO_REPLY_TTL) {
+              deletions.push([username, msgId]);
+            }
+          });
+        });
+        if (deletions.length) {
+          for (const [username, msgId] of deletions) {
+            try { await remove(ref(db, `chats/${username}/${msgId}`)); } catch (_) {}
+          }
+        }
+      }, 15000);
     }
 
     const ORDER_REJECT_REASONS = [
@@ -1286,11 +1296,14 @@
         const lastSeen = Number(lastSeenChatCounts[u] || 0);
         const msgs = chatsCache[u] || {};
         const sortedMsgs = Object.values(msgs).sort((a, b) => b.timestamp - a.timestamp);
-        const lastMsg = sortedMsgs[0];
         const unreadCount = sortedMsgs.filter(m => m.sender === "user" && m.timestamp > lastSeen).length;
         const hasUnread = unreadCount > 0;
+        const isSelected = selectedChatUser === u;
+        const userClass = hasUnread
+          ? `chat-user-unread ${isSelected ? "chat-user-selected" : ""}`
+          : (isSelected ? "text-white" : "text-slate-800");
         return `
-          <button onclick="selectAdminChat('${u}')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 ${selectedChatUser === u ? "bg-navy-800 text-white" : "hover:bg-slate-100 text-slate-800"}">
+          <button onclick="selectAdminChat('${u}')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 ${isSelected ? "bg-navy-800" : "hover:bg-slate-100"} ${userClass}">
             <span class="flex-1 truncate">@${escapeHtml(u)}</span>
             ${hasUnread ? `<span class="min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center shrink-0">${unreadCount > 99 ? "99+" : unreadCount}</span>` : ""}
           </button>
@@ -1316,7 +1329,12 @@
       const box = document.getElementById("adminChatMessages");
       const raw = chatsCache[username];
       if (!raw) { box.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Belum ada pesan.</p>`; return; }
-      const msgs = Object.values(raw).sort((a, b) => a.timestamp - b.timestamp);
+      const now = Date.now();
+      // Filter out auto-reply yang sudah expired (lebih dari 1 menit) sebelum render
+      const msgs = Object.values(raw)
+        .filter(m => !(m.text === AUTO_REPLY_TEXT && m.timestamp && (now - Number(m.timestamp)) > AUTO_REPLY_TTL))
+        .sort((a, b) => a.timestamp - b.timestamp);
+      if (!msgs.length) { box.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Belum ada pesan.</p>`; return; }
       box.innerHTML = msgs.map((m) => {
         const isAdmin = m.sender === "admin";
         return `<div class="flex ${isAdmin ? "justify-end" : "justify-start"}">
@@ -1392,7 +1410,6 @@
       if (PAGE_META[page] && page !== currentPage) goPage(page);
     });
 
-    // Auto close mobile sidebar saat resize ke desktop
     window.addEventListener("resize", () => {
       if (window.innerWidth > 768) document.body.classList.remove("sidebar-open");
     });
